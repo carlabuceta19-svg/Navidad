@@ -112,14 +112,23 @@ details.who summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:12p
 h4{margin:26px 0 10px;font-size:18px}
 .scroll{overflow-x:auto}
 
-.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
-.p{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.p input{flex:1;border:1px solid transparent;background:transparent;color:var(--ink);font-weight:700;padding:6px;border-radius:8px}
-.p input:hover,.p input:focus{border-color:var(--line);background:var(--bg)}
-.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 10px;min-height:36px;font-size:13px;cursor:pointer;font-weight:700;white-space:nowrap}
+.fam{margin:0 0 18px}
+.fam .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:0 10px}
+.fam h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px;color:var(--pine)}
+.fam h3 i{font-style:normal;font-size:13px;background:var(--pinebg);border-radius:999px;padding:0 8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:6px}
+.prow .nm{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.prow .nm small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
+.prow .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.prow.ed{grid-template-columns:minmax(0,1fr)}
+.prow.ed .flds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.prow.ed input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.prow.ed .acts{justify-content:flex-start}
+@media(max-width:600px){.prow{grid-template-columns:minmax(0,1fr)}.prow .acts{justify-content:flex-start}.prow.ed .flds{grid-template-columns:minmax(0,1fr)}}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;cursor:pointer;font-weight:700;white-space:nowrap}
 .chip.on{background:var(--pine);border-color:var(--pine);color:var(--bg)}
 .chip.no{background:var(--goldbg)}
-.chip.x{border:0;font-size:18px;padding:4px 8px;color:var(--soft)}
+.chip.x{color:var(--red)}
 .addp{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
 .addp input{flex:1 1 200px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
 
@@ -161,6 +170,7 @@ h4{margin:26px 0 10px;font-size:18px}
   <div class="wrap">
     <div class="tabs">
       <a href="#menu" data-v="menu">Menú</a>
+      <a href="#resumen" data-v="resumen">Mi resumen</a>
       <a href="#gastos" data-v="gastos">Gastos</a>
       <a href="#cuentas" data-v="cuentas">Cuentas</a>
       <a href="#invitados" data-v="invitados">Invitados</a>
@@ -211,6 +221,35 @@ h4{margin:26px 0 10px;font-size:18px}
       <div class="filter"><input id="mfq" type="search" placeholder="Buscar plato o persona…" aria-label="Buscar en el menú"></div>
       <div id="menuList"></div>
     </div>
+  </div>
+</section>
+
+<!-- MI RESUMEN -->
+<style>
+.rs{max-width:720px;margin:0 auto}
+.rs .hd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.rs .hd select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;flex:1 1 200px}
+.ticket{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(90,10,20,.08)}
+.ticket .tt{background:var(--red);color:#fff;padding:18px 22px}
+.ticket .tt h2{font-size:40px}
+.ticket .tt p{margin:4px 0 0;opacity:.9}
+.ticket .bd{padding:6px 22px 20px}
+.ticket h3{font-size:15px;color:var(--pine);margin:18px 0 8px;text-transform:none}
+.ticket ul{list-style:none;margin:0;padding:0}
+.ticket li{display:flex;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ticket li span:last-child{color:var(--soft);font-size:14px;text-align:right;white-space:nowrap;flex:none}
+.ticket .money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ticket .money div{background:var(--goldbg);border-radius:12px;padding:10px 12px}
+.ticket .money b{display:block;font-size:20px;white-space:nowrap}.ticket .money span{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.ticket .money{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view" id="v-resumen">
+  <div class="rs">
+    <div class="hd">
+      <select id="rsWho" aria-label="Ver el resumen de"></select>
+      <button class="btn green" id="rsCopy" type="button">Copiar para WhatsApp</button>
+    </div>
+    <div id="rsBody"></div>
   </div>
 </section>
 
@@ -283,9 +322,10 @@ h4{margin:26px 0 10px;font-size:18px}
 <!-- INVITADOS -->
 <section class="view" id="v-invitados">
   <h2 style="font-size:36px;color:var(--red);margin-bottom:6px">Invitados</h2>
-  <p class="muted" style="margin:0 0 14px">Tocá el nombre para corregirlo. “Viene” confirma la asistencia y “Divide gastos” lo incluye en la división de gastos (por ejemplo, los chicos no).</p>
-  <form class="addp" id="fp"><input id="fpN" maxlength="40" placeholder="Agregar a alguien a la lista" aria-label="Nombre nuevo"><button class="btn green">Agregar</button></form>
-  <div class="ppl" id="pList"></div>
+  <p class="muted" style="margin:0 0 14px">Agrupados por familia. Tocá <b>Editar</b> para cambiar el nombre o la familia. “Viene” confirma la asistencia y “Divide gastos” lo incluye en la división de gastos (por ejemplo, los chicos no).</p>
+  <form class="addp" id="fp"><input id="fpN" maxlength="40" placeholder="Nombre" aria-label="Nombre nuevo"><input id="fpF" maxlength="40" placeholder="Familia / apellido" aria-label="Familia" list="famList"><button class="btn green">Agregar</button></form>
+  <datalist id="famList"></datalist>
+  <div id="pList"></div>
   <div id="seedBox" hidden style="margin-top:16px" class="panel">
     <p style="margin:0 0 10px">La lista está vacía. ¿Cargo los invitados, el menú y los gastos que tenían en el Excel?</p>
     <button class="btn green" id="seedBtn">Cargar datos del Excel</button>
@@ -298,6 +338,7 @@ h4{margin:26px 0 10px;font-size:18px}
   <p class="muted" style="margin:0 0 14px">Los últimos 300 movimientos, del más nuevo al más viejo.</p>
   <ul class="log" id="logList"></ul>
 </section>
+<p class="sm muted" style="text-align:center;margin:40px 0 0">Versión 6 · 9 dic</p>
 </main>
 
 <script>
@@ -341,7 +382,7 @@ for(let i=0;i<20;i++){const x=25+i*50,y=i%2?22:30;s+=`<g class="bulb"><rect x="$
 $('#lights').innerHTML=s}
 
 /* ---------- solapas ---------- */
-const views=['menu','gastos','cuentas','invitados','historial'];
+const views=['menu','resumen','gastos','cuentas','invitados','historial'];
 const ADMIN='Carla',PIN_HASH='a152eb5764edaea740085df42c07ebfe023c1db88d617a514c5f2cfe2c5d6347';
 let admin=false;try{admin=localStorage.getItem('navidad-admin')===PIN_HASH}catch(e){}
 function applyAdmin(){$('#tabHist').hidden=!admin;if(!admin&&location.hash==='#historial')route()}
@@ -354,14 +395,19 @@ $('#fmTipo').innerHTML=TIPOS.map(t=>`<option>${t}</option>`).join('');
 
 /* ---------- personas en selects ---------- */
 const nombres=()=>st.personas.map(p=>p.nombre).sort((a,b)=>a.localeCompare(b,'es'));
-function setOpts(sel,first,all){const v=sel.value;sel.innerHTML=first+all.map(n=>`<option>${esc(n)}</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v}
+const famDe=p=>(p.familia||'').trim();
+function familias(){const m=new Map();for(const p of st.personas){const f=famDe(p)||'Sin familia';if(!m.has(f))m.set(f,[]);m.get(f).push(p)}
+ return[...m.entries()].sort((a,b)=>a[0]==='Sin familia'?1:b[0]==='Sin familia'?-1:a[0].localeCompare(b[0],'es')).map(([f,ps])=>[f,ps.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'))])}
+function optsHTML(){const fs=familias();if(fs.length<2)return nombres().map(n=>`<option>${esc(n)}</option>`).join('');
+ return fs.map(([f,ps])=>`<optgroup label="${esc(f)}">${ps.map(p=>`<option>${esc(p.nombre)}</option>`).join('')}</optgroup>`).join('')}
+function setOpts(sel,first,all){const v=sel.value;sel.innerHTML=first+optsHTML();if([...sel.options].some(o=>o.value===v))sel.value=v}
 function fillPeople(){const all=nombres();
  setOpts($('#yo'),'<option value="">— elegí tu nombre —</option>',all);$('#yo').value=all.includes(yo)?yo:'';
  setOpts($('#fmQuien'),'<option>Cada uno</option>',all);
  document.querySelectorAll('.ppl-sel').forEach(s=>setOpts(s,'<option value="">Sin definir</option>',all));
  const marc=new Set([...document.querySelectorAll('#fgEntre input:checked')].map(i=>i.value));
  $('#fgEntre').innerHTML=all.map(n=>`<label><input type="checkbox" value="${esc(n)}" ${marc.has(n)?'checked':''}> ${esc(n)}</label>`).join('');entreLabel()}
-function setYo(v){yo=v;$('#yo').value=v;try{localStorage.setItem('navidad-yo',v)}catch(x){}setStatus(v?`¡Hola ${v}! Ya podés cargar cosas.`:'Elegí tu nombre para cargar cosas.')}
+function setYo(v){yo=v;$('#yo').value=v;if(document.querySelector('#rsWho'))$('#rsWho').value=v,renderResumen();try{localStorage.setItem('navidad-yo',v)}catch(x){}setStatus(v?`¡Hola ${v}! Ya podés cargar cosas.`:'Elegí tu nombre para cargar cosas.')}
 let prevYo=yo;
 $('#yo').addEventListener('change',e=>{const v=e.target.value;if(v===ADMIN&&!admin){$('#yo').value=prevYo;$('#pinErr').hidden=true;$('#pinIn').value='';$('#pinBox').hidden=false;$('#pinIn').focus();return}
  if(v!==ADMIN&&admin){admin=false;try{localStorage.removeItem('navidad-admin')}catch(x){}applyAdmin()}
@@ -471,28 +517,35 @@ $('#txList').addEventListener('click',e=>{const b=e.target.closest('button');if(
  const d={de:b.dataset.de,a:b.dataset.a,monto:+b.dataset.m};guard(async()=>{await DB.add('reintegros',{...d,quien:yo,t:now()});await log('marcó un reintegro como pagado',`${d.de} le pasó ${money(d.monto)} a ${d.a}`)})});
 
 /* ---------- INVITADOS ---------- */
-function renderPeople(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pList input'))return;
- const ps=st.personas.slice().sort((a,b)=>(b.asiste-a.asiste)||a.nombre.localeCompare(b.nombre,'es'));
- $('#pList').innerHTML=ps.map(p=>`<div class="p"><input value="${esc(p.nombre)}" data-id="${esc(p.id)}" maxlength="40" aria-label="Nombre"><button class="chip ${p.asiste?'on':'no'}" data-id="${esc(p.id)}" data-f="asiste" aria-pressed="${!!p.asiste}">${p.asiste?'Viene':'No confirmó'}</button><button class="chip ${p.divide?'on':''}" data-id="${esc(p.id)}" data-f="divide" aria-pressed="${!!p.divide}">Divide gastos</button><button class="chip x" data-del="${esc(p.id)}" title="Quitar de la lista" aria-label="Quitar">×</button></div>`).join('');
+let editP=null;
+function renderPeople(){if(editP&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.prow.ed'))return;
+ $('#famList').innerHTML=[...new Set(st.personas.map(famDe).filter(Boolean))].sort().map(f=>`<option value="${esc(f)}">`).join('');
+ $('#pList').innerHTML=familias().map(([f,ps])=>`<div class="fam"><h3>${f==='Sin familia'?'Sin familia asignada':'Familia '+esc(f)} <i>${ps.filter(p=>p.asiste).length} de ${ps.length} vienen</i></h3><div class="rows">${ps.map(p=>editP===p.id?
+  `<div class="prow ed" data-id="${esc(p.id)}"><div class="flds"><input class="eN" value="${esc(p.nombre)}" maxlength="40" aria-label="Nombre" placeholder="Nombre"><input class="eF" value="${esc(famDe(p))}" maxlength="40" aria-label="Familia" placeholder="Familia / apellido" list="famList"></div><div class="acts"><button class="btn green" data-act="save">Guardar</button><button class="btn ghost" data-act="cancel">Cancelar</button><button class="chip x" data-act="del">Quitar de la lista</button></div></div>`:
+  `<div class="prow" data-id="${esc(p.id)}"><div class="nm">${esc(p.nombre)}</div><div class="acts"><button class="chip ${p.asiste?'on':'no'}" data-act="asiste" aria-pressed="${!!p.asiste}">${p.asiste?'Viene':'No confirmó'}</button><button class="chip ${p.divide?'on':''}" data-act="divide" aria-pressed="${!!p.divide}">Divide gastos</button><button class="chip" data-act="edit">Editar</button></div></div>`).join('')}</div></div>`).join('');
  $('#seedBox').hidden=st.personas.length>0;
  $('#sAsisten').textContent=st.personas.filter(p=>p.asiste).length}
-$('#pList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.del){const p=st.personas.find(x=>x.id===b.dataset.del);if(!p)return;if(b.textContent==='×'){b.textContent='¿Quitar?';return}
-  guard(async()=>{await DB.del('personas',p.id);await log('quitó un invitado',p.nombre)});return}
- const p=st.personas.find(x=>x.id===b.dataset.id);if(!p)return;const f=b.dataset.f,v=!p[f];
+async function renombrar(p,n){await DB.update('personas',p.id,{nombre:n});
+ for(const a of st.aportes)if(a.quien===p.nombre)await DB.update('aportes',a.id,{quien:n});
+ for(const g of st.gastos){const ch={};if(g.senaQuien===p.nombre)ch.senaQuien=n;if(g.saldoQuien===p.nombre)ch.saldoQuien=n;if((g.entre||[]).includes(p.nombre))ch.entre=g.entre.map(x=>x===p.nombre?n:x);if(Object.keys(ch).length)await DB.update('gastos',g.id,ch)}
+ for(const x of st.reintegros){const ch={};if(x.de===p.nombre)ch.de=n;if(x.a===p.nombre)ch.a=n;if(Object.keys(ch).length)await DB.update('reintegros',x.id,ch)}
+ if(yo===p.nombre){yo=n;try{localStorage.setItem('navidad-yo',n)}catch(e){}}}
+$('#pList').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const row=b.closest('.prow');const p=st.personas.find(x=>x.id===row.dataset.id);if(!p)return;const act=b.dataset.act;
+ if(act==='edit'){editP=p.id;renderPeople();row.parentElement&&$('#pList .prow.ed .eN')?.focus();return}
+ if(act==='cancel'){editP=null;renderPeople();return}
+ if(act==='del'){if(b.textContent!=='¿Seguro? Tocá de nuevo'){b.textContent='¿Seguro? Tocá de nuevo';return}
+  guard(async()=>{editP=null;await DB.del('personas',p.id);await log('quitó un invitado',p.nombre)});return}
+ if(act==='save'){const n=row.querySelector('.eN').value.trim(),fa=row.querySelector('.eF').value.trim();if(!n){setStatus('El nombre no puede quedar vacío.',true);return}
+  if(st.personas.some(x=>x.id!==p.id&&x.nombre.toLowerCase()===n.toLowerCase())){setStatus(`Ya hay alguien llamado ${n}.`,true);return}
+  guard(async()=>{const ch=[];if(n!==p.nombre){await renombrar(p,n);ch.push(`nombre ${p.nombre} → ${n}`)}
+   if(fa!==famDe(p)){await DB.update('personas',p.id,{familia:fa});ch.push(`familia → ${fa||'sin familia'}`)}
+   editP=null;renderPeople();if(ch.length)await log('editó un invitado',`${n}: ${ch.join(', ')}`)});return}
+ const f=act,v=!p[f];
  guard(async()=>{await DB.update('personas',p.id,{[f]:v});await log('cambió un invitado',`${p.nombre}: ${f==='asiste'?(v?'viene':'no confirmó'):(v?'divide gastos':'no divide gastos')}`)})});
-$('#pList').addEventListener('change',e=>{const i=e.target.closest('input[data-id]');if(!i)return;const p=st.personas.find(x=>x.id===i.dataset.id);const n=i.value.trim();
- if(!p||!n||n===p.nombre){if(p)i.value=p.nombre;return}
- if(st.personas.some(x=>x.id!==p.id&&x.nombre.toLowerCase()===n.toLowerCase())){setStatus(`Ya hay alguien llamado ${n}.`,true);i.value=p.nombre;return}
- guard(async()=>{await DB.update('personas',p.id,{nombre:n});
-  for(const a of st.aportes)if(a.quien===p.nombre)await DB.update('aportes',a.id,{quien:n});
-  for(const g of st.gastos){const ch={};if(g.senaQuien===p.nombre)ch.senaQuien=n;if(g.saldoQuien===p.nombre)ch.saldoQuien=n;if((g.entre||[]).includes(p.nombre))ch.entre=g.entre.map(x=>x===p.nombre?n:x);if(Object.keys(ch).length)await DB.update('gastos',g.id,ch)}
-  for(const x of st.reintegros){const ch={};if(x.de===p.nombre)ch.de=n;if(x.a===p.nombre)ch.a=n;if(Object.keys(ch).length)await DB.update('reintegros',x.id,ch)}
-  if(yo===p.nombre){yo=n;try{localStorage.setItem('navidad-yo',n)}catch(e){}}
-  await log('renombró un invitado',`${p.nombre} → ${n}`)});i.blur()});
-$('#fp').addEventListener('submit',e=>{e.preventDefault();const n=$('#fpN').value.trim();if(!n)return;
+$('#pList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.prow.ed input')){e.preventDefault();e.target.closest('.prow').querySelector('[data-act=save]').click()}if(e.key==='Escape'&&e.target.closest('.prow.ed')){editP=null;renderPeople()}});
+$('#fp').addEventListener('submit',e=>{e.preventDefault();const n=$('#fpN').value.trim(),fa=$('#fpF').value.trim();if(!n)return;
  if(st.personas.some(p=>p.nombre.toLowerCase()===n.toLowerCase())){setStatus(`${n} ya está en la lista.`,true);return}
- const go=async()=>{await DB.add('personas',{nombre:n,asiste:true,divide:true});await log('agregó un invitado',n);$('#fpN').value=''};
+ const go=async()=>{await DB.add('personas',{nombre:n,familia:fa,asiste:true,divide:true});await log('agregó un invitado',n+(fa?` (familia ${fa})`:''));$('#fpN').value='';$('#fpN').focus()};
  if(!yo&&!st.personas.length){go();return}guard(go)});
 
 /* datos iniciales del Excel */
@@ -500,7 +553,7 @@ const SEED_SI='German,Tia Colito,Titu,Flor,Matias,Gus,Mile,Prisci,Carla,Mariano,
 const SEED_NO=['Sandra','Helena','Papin'];
 $('#seedBtn').addEventListener('click',async()=>{const b=$('#seedBtn');if(st.personas.length)return;b.disabled=true;b.textContent='Cargando…';
  try{const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-  for(const n of SEED_SI)await DB.set('personas',slug(n),{nombre:n,asiste:true,divide:true});
+  for(const n of SEED_SI)await DB.set('personas',slug(n),{nombre:n,familia:'',asiste:true,divide:true});
   for(const n of SEED_NO)await DB.set('personas',slug(n),{nombre:n,asiste:false,divide:false});
   const t=now(),A=(id,que,tipo,quien,nota)=>DB.set('aportes',id,{que,tipo,quien,cantidad:'',nota:nota||'',porQuien:'Excel original',t});
   await A('arrollados','Arrollados','Entrada','Sami');await A('vitel-tone','Vitel toné','Plato principal','Carla');await A('bebida','Bebida','Bebida','Cada uno');
@@ -514,7 +567,39 @@ $('#seedBtn').addEventListener('click',async()=>{const b=$('#seedBtn');if(st.per
 /* ---------- HISTORIAL ---------- */
 function renderLog(){$('#logList').innerHTML=st.historial.length?st.historial.map(l=>`<li><time>${new Date(l.t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time><span><b>${esc(l.quien||'Alguien')}</b> ${esc(l.accion)}: ${esc(l.detalle)}</span></li>`).join(''):'<li class="muted">Sin movimientos todavía.</li>'}
 
-function renderAll(){fillPeople();renderMenu();renderGastos();renderCuentas();renderPeople();renderLog();$('#sAportes').textContent=st.aportes.length}
+function resumenDe(n){const mio=st.aportes.filter(a=>a.quien===n);const todos=st.aportes.filter(a=>a.quien==='Cada uno');
+ const c=calc();const r=c.r[n]||{toca:0,puso:0,saldo:0};const tx=c.tx.filter(t=>t.de===n||t.a===n);
+ const pagosPend=[];for(const g of st.gastos)for(const p of pagosDe(g))if(p.quien===n&&!p.ok)pagosPend.push({g:g.concepto,...p});
+ const p=st.personas.find(x=>x.nombre===n);const inc=tx.filter(t=>t.a===n);return{inN:inc.length,inTot:Math.max(0,r.saldo||0),mio,todos,r,tx,pagosPend,asiste:p?.asiste,divide:p?.divide}}
+function renderResumen(){const sel=$('#rsWho');const all=nombres();const v=sel.value||yo;
+ sel.innerHTML='<option value="">— elegí de quién —</option>'+optsHTML();sel.value=all.includes(v)?v:'';
+ const n=sel.value;$('#rsCopy').disabled=!n;
+ if(!n){$('#rsBody').innerHTML='<div class="empty">Elegí tu nombre para ver tu resumen.</div>';return}
+ const R=resumenDe(n);const it=a=>`<li><span><b>${esc(a.que)}</b>${a.cantidad?' · '+esc(a.cantidad):''}</span><span>${esc(a.nota||'')}</span></li>`;
+ $('#rsBody').innerHTML=`<div class="ticket"><div class="tt"><h2>${esc(n)}</h2><p>${R.asiste?'Confirmado/a para Navidad 🎄':'Todavía no confirmó'}</p></div><div class="bd">
+  <h3>Lo que llevás</h3>${R.mio.length?`<ul>${R.mio.map(it).join('')}</ul>`:'<p class="muted" style="margin:0">Todavía no anotaste nada. Cargalo en la solapa <a href="#menu">Menú</a>.</p>'}
+  ${R.todos.length?`<h3>Y como todos, también</h3><ul>${R.todos.map(it).join('')}</ul>`:''}
+  <h3>Plata</h3>${R.divide||R.r.puso?`<div class="money"><div><b>${money(R.r.toca)}</b><span>te toca</span></div><div><b>${money(R.r.puso)}</b><span>ya pusiste</span></div><div><b class="${R.r.saldo>1?'pos':R.r.saldo<-1?'neg':''}">${Math.abs(R.r.saldo)<1?'a mano':(R.r.saldo>0?'+':'−')+money(Math.abs(R.r.saldo))}</b><span>${R.r.saldo>1?'te tienen que devolver':R.r.saldo<-1?'tenés que poner':'saldo'}</span></div></div>`:'<p class="muted" style="margin:0">No dividís gastos.</p>'}
+  ${R.tx.length?`<ul style="margin-top:10px">${(R.inN>4?[{resumen:1}]:[]).concat(R.tx.filter(t=>!(R.inN>4&&t.a===n))).map(t=>t.resumen?`<li><span>Te tienen que devolver <b>${R.inN} personas</b> (detalle en <a href="#cuentas">Cuentas</a>)</span><span class="pos">${money(R.inTot)}</span></li>`:t.de===n?`<li><span>Pasale a <b>${esc(t.a)}</b></span><span class="neg">${money(t.monto)}</span></li>`:`<li><span><b>${esc(t.de)}</b> te tiene que pasar</span><span class="pos">${money(t.monto)}</span></li>`).join('')}</ul>`:''}
+  ${R.pagosPend.length?`<h3>Pagos a tu cargo pendientes</h3><ul>${R.pagosPend.map(p=>`<li><span>${esc(p.tipo)} de <b>${esc(p.g)}</b></span><span>${money(p.monto)}</span></li>`).join('')}</ul>`:''}
+ </div></div>`}
+const EMO={'Entrada':'🥗','Plato principal':'🍗','Postre':'🍰','Bebida':'🥂','Decoración':'🎀','Otros':'🎁'};
+function textoResumen(n){const R=resumenDe(n);const SEP='❄️ ┈┈┈┈┈┈┈┈┈┈┈┈ ❄️';
+ const it=a=>`   ${EMO[a.tipo]||'🎁'} ${a.que}${a.cantidad?` _(${a.cantidad})_`:''}${a.nota?` — ${a.nota}`:''}`;
+ const L=['🎄✨ *NAVIDAD FA-MI-LION* ✨🎄',SEP,`🎅 *${n}*${R.asiste?' · ¡confirmado/a!':''}`,''];
+ L.push('🍽️ *Lo que llevo a la mesa*');if(R.mio.length)R.mio.forEach(a=>L.push(it(a)));else L.push('   _(todavía nada… ¡anotate!)_');
+ if(R.todos.length){L.push('','🎁 *Y como todos, también*');R.todos.forEach(a=>L.push(it(a)))}
+ if(R.divide||R.r.puso){L.push('','💰 *Las cuentas*',`   🧾 Me toca: *${money(R.r.toca)}*`,`   ✅ Ya puse: *${money(R.r.puso)}*`);
+  if(R.inN>4)L.push(`   🔔 Me tienen que devolver *${money(R.inTot)}* entre ${R.inN} personas`);
+  R.tx.filter(t=>!(R.inN>4&&t.a===n)).forEach(t=>L.push(t.de===n?`   👉 Le paso a ${t.a}: *${money(t.monto)}*`:`   🔔 ${t.de} me pasa: *${money(t.monto)}*`));
+  const pend=(R.r.toca||0)-(R.r.tocaPag||0);if(!R.tx.length)L.push(pend>1?`   ⏳ Faltan abonar gastos (mi parte: ${money(pend)}). Cuando se paguen, aviso a quién le paso.`:'   🤝 ¡Estoy a mano!')}
+ if(R.pagosPend.length){L.push('','⏳ *Pagos a mi cargo pendientes*');R.pagosPend.forEach(p=>L.push(`   • ${p.tipo} de ${p.g}: *${money(p.monto)}*`))}
+ L.push('',SEP,'⭐ ¡Felices fiestas, familia! 🔔','🔗 '+location.href.split('#')[0]);return L.join('\n')}
+$('#rsWho').addEventListener('change',renderResumen);
+$('#rsCopy').addEventListener('click',async()=>{const n=$('#rsWho').value;if(!n)return;const t=textoResumen(n);
+ try{await navigator.clipboard.writeText(t);setStatus('Resumen copiado ✓ — pegalo en WhatsApp.')}
+ catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');setStatus('Resumen copiado ✓ — pegalo en WhatsApp.')}catch(x){setStatus('No se pudo copiar automáticamente.',true)}ta.remove()}});
+function renderAll(){fillPeople();renderResumen();renderMenu();renderGastos();renderCuentas();renderPeople();renderLog();$('#sAportes').textContent=st.aportes.length}
 syncForm();
 
 /* ---------- conexión ---------- */
