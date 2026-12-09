@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navidad FA-MI-LION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<!--
+  ===================== CONFIGURACIÓN =====================
+  Pegá acá la configuración de tu proyecto de Firebase (ver instrucciones).
+  Mientras esté vacía, la página funciona en "modo prueba": guarda solo en este navegador.
+-->
+<script>
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCtUVr_eynEODVO0rANdX96wFTvcNsiO1M",
+  authDomain: "navidad-65737.firebaseapp.com",
+  projectId: "navidad-65737",
+  storageBucket: "navidad-65737.firebasestorage.app",
+  messagingSenderId: "303664850640",
+  appId: "1:303664850640:web:86d7e8359fb8df930460d5"
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#fffdf8;--card:#fff;--ink:#1d1a17;--soft:#6d655c;--line:#ece4d6;--red:#b3122b;--redd:#7d0b1d;--pine:#11543a;--pinebg:#e7f3ec;--gold:#f2b632;--goldbg:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a15;--card:#16241d;--ink:#f3efe6;--soft:#b6b0a3;--line:#2a3a31;--pine:#5fbf8f;--pinebg:#173528;--goldbg:#3a2f12}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+.muted{color:var(--soft)}.sm{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.hero{background:radial-gradient(120% 140% at 80% 0%,#d11d38 0%,var(--red) 45%,var(--redd) 100%);color:#fff;overflow:hidden}
+.lights{display:block;width:100%;height:54px}
+.bulb{animation:tw 2.4s ease-in-out infinite}.bulb:nth-of-type(3n){animation-delay:.8s}.bulb:nth-of-type(3n+1){animation-delay:1.6s}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:end;padding:8px 0 24px}
+.hero h1{font-size:clamp(40px,7vw,64px)}
+.hero p{margin:6px 0 0;opacity:.92;max-width:60ch}
+.tree{width:150px;height:170px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:18px}
+.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap}.stat span{font-size:13px;opacity:.85}
+@media(max-width:600px){.hgrid{grid-template-columns:minmax(0,1fr) 84px}.tree{width:84px;height:96px}}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-top:8px;padding-bottom:8px}
+.tabs{display:flex;gap:4px;overflow-x:auto;flex:1 1 auto}
+.tabs a{flex:none;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--pine);color:var(--bg)}
+.me{display:flex;align-items:center;gap:8px;font-size:14px}
+.me select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.status{font-size:13px;margin:0;padding:6px max(4vw,16px);background:var(--goldbg);text-align:center}
+.status.warn{background:var(--red);color:#fff}
+
+main{padding:24px 0 64px}
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font-size:32px;color:var(--red);margin-bottom:10px}
+form label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+form input:not([type=checkbox]),form select,form textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+form textarea{min-height:60px;resize:vertical}
+.chk{display:flex!important;align-items:center;gap:8px;font-weight:700;margin:10px 0 0!important;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--pine)}
+.box{border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:12px;background:var(--bg)}
+.box legend{font-weight:800;font-size:14px;padding:0 6px;color:var(--pine)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:800;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.green{background:var(--pine);color:var(--bg)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+details.who summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:12px}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
+.picks label{display:flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+
+.cat{margin:0 0 22px}
+.cat h3{font-size:15px;margin:0 0 8px;display:flex;gap:8px;align-items:center;color:var(--pine)}
+.cat h3 i{font-style:normal;background:var(--pinebg);border-radius:999px;padding:0 8px;font-size:13px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.item:hover{border-color:var(--gold)}
+.item b{font-size:17px}.item .who{font-weight:800;color:var(--red);white-space:nowrap}
+.item .meta{grid-column:1/-1;font-size:13px;color:var(--soft)}
+.empty{padding:20px;border:2px dashed var(--line);border-radius:12px;color:var(--soft);text-align:center}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter input{flex:1 1 200px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.big div{background:var(--goldbg);border-radius:12px;padding:12px 14px}
+.big b{display:block;font-size:22px;font-weight:800;white-space:nowrap}.big span{font-size:13px;color:var(--soft)}
+.g{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.g:hover{border-color:var(--gold)}
+.g .top{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.g .top b{font-size:17px}.g .top .amt{margin-left:auto;font-weight:800;font-size:18px;white-space:nowrap}
+.pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;border-radius:999px;padding:2px 10px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--pinebg);color:var(--pine)}.tag.pend{background:var(--goldbg);color:#8a5a00}
+@media (prefers-color-scheme:dark){.tag.pend{color:var(--gold)}}
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{font-size:13px;color:var(--soft)}
+.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{color:var(--pine);font-weight:800}.neg{color:var(--red);font-weight:800}
+.tx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
+.tx .amt{font-weight:800;font-size:18px;white-space:nowrap;margin-left:auto}
+h4{margin:26px 0 10px;font-size:18px}
+.scroll{overflow-x:auto}
+
+.ppl{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.p{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.p input{flex:1;border:1px solid transparent;background:transparent;color:var(--ink);font-weight:700;padding:6px;border-radius:8px}
+.p input:hover,.p input:focus{border-color:var(--line);background:var(--bg)}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 10px;min-height:36px;font-size:13px;cursor:pointer;font-weight:700;white-space:nowrap}
+.chip.on{background:var(--pine);border-color:var(--pine);color:var(--bg)}
+.chip.no{background:var(--goldbg)}
+.chip.x{border:0;font-size:18px;padding:4px 8px;color:var(--soft)}
+.addp{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.addp input{flex:1 1 200px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log time{font-size:13px;color:var(--soft);white-space:nowrap}.log b{color:var(--red)}
+@media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr);gap:2px}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="lights" viewBox="0 0 1000 54" preserveAspectRatio="none" aria-hidden="true" id="lights"></svg>
+  <div class="wrap hgrid">
+    <div>
+      <h1>Navidad FA-MI-LION</h1>
+      <p>Anotá qué llevás a la mesa y cargá lo que se gastó. Todos ven los cambios al instante y queda registrado quién tocó qué.</p>
+      <div class="stats">
+        <div class="stat"><b id="sAsisten">–</b><span>confirmados</span></div>
+        <div class="stat"><b id="sAportes">–</b><span>cosas en la mesa</span></div>
+        <div class="stat"><b id="sTotal">–</b><span>gastos totales</span></div>
+        <div class="stat"><b id="sCada">–</b><span>le toca a cada uno</span></div>
+      </div>
+    </div>
+    <svg class="tree" viewBox="0 0 150 170" aria-hidden="true">
+      <defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#1b7a52"/><stop offset=".55" stop-color="#12573b"/><stop offset="1" stop-color="#0b3b28"/></linearGradient></defs>
+      <ellipse cx="75" cy="162" rx="52" ry="6" fill="#000" opacity=".22"/>
+      <rect x="66" y="138" width="18" height="24" rx="3" fill="#6b3d1f"/>
+      <path d="M75 30 L128 142 H22 Z" fill="url(#tg)"/><path d="M75 18 L115 100 H35 Z" fill="url(#tg)"/><path d="M75 8 L102 62 H48 Z" fill="url(#tg)"/>
+      <path d="M48 62 Q75 76 102 62 M35 100 Q75 118 115 100" stroke="#f2b632" stroke-width="3" fill="none" opacity=".9"/>
+      <g class="bulb"><circle cx="58" cy="88" r="5" fill="#f2b632"/><circle cx="96" cy="124" r="5" fill="#ffe08a"/></g>
+      <g class="bulb"><circle cx="88" cy="80" r="5" fill="#fff"/><circle cx="52" cy="128" r="5" fill="#ff7b8c"/></g>
+      <path d="M75 0 l4 9 10 1 -7.5 6.5 2.5 10 -9 -5.5 -9 5.5 2.5 -10 -7.5 -6.5 10 -1z" fill="#f2b632"/>
+    </svg>
+  </div>
+</header>
+
+<nav class="bar">
+  <div class="wrap">
+    <div class="tabs">
+      <a href="#menu" data-v="menu">Menú</a>
+      <a href="#gastos" data-v="gastos">Gastos</a>
+      <a href="#cuentas" data-v="cuentas">Cuentas</a>
+      <a href="#invitados" data-v="invitados">Invitados</a>
+      <a href="#historial" data-v="historial">Historial</a>
+    </div>
+    <label class="me">Soy <select id="yo"><option value="">— elegí tu nombre —</option></select></label>
+  </div>
+</nav>
+<p class="status" id="status">Conectando…</p>
+
+<main class="wrap">
+
+<!-- MENÚ -->
+<section class="view" id="v-menu">
+  <div class="grid2">
+    <div class="panel">
+      <h2 id="fmTitle">¿Qué llevás?</h2>
+      <form id="fm">
+        <label for="fmQue">Qué es</label><input id="fmQue" required maxlength="80" placeholder="Ej: Vitel toné">
+        <label for="fmTipo">Tipo</label><select id="fmTipo"></select>
+        <label for="fmQuien">Quién lo hace / lo trae</label><select id="fmQuien"></select>
+        <label for="fmCant">Cantidad (opcional)</label><input id="fmCant" maxlength="40" placeholder="Ej: 2 fuentes, para 15">
+        <label for="fmNota">Nota (opcional)</label><textarea id="fmNota" maxlength="200" placeholder="Ej: sin TACC, llevo heladerita"></textarea>
+        <div class="row">
+          <button class="btn" id="fmSave">Agregar</button>
+          <button type="button" class="btn ghost" id="fmCancel" hidden>Cancelar</button>
+          <button type="button" class="btn ghost" id="fmDel" hidden>Borrar</button>
+        </div>
+      </form>
+    </div>
+    <div>
+      <div class="filter"><input id="mfq" type="search" placeholder="Buscar plato o persona…" aria-label="Buscar en el menú"></div>
+      <div id="menuList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GASTOS -->
+<section class="view" id="v-gastos">
+  <div class="grid2">
+    <div class="panel">
+      <h2 id="fgTitle">Cargar gasto</h2>
+      <form id="fg">
+        <label for="fgQue">En qué se gasta</label><input id="fgQue" required maxlength="80" placeholder="Ej: Salón, Mantelería">
+        <label for="fgTotal">Costo total ($)</label><input id="fgTotal" required inputmode="decimal" placeholder="Ej: 329840">
+        <label class="chk"><input type="checkbox" id="fgConSena"> Tiene seña</label>
+
+        <fieldset class="box" id="bxSena" hidden>
+          <legend>Seña</legend>
+          <div class="two">
+            <div><label for="fgSenaM">Monto seña</label><input id="fgSenaM" inputmode="decimal" placeholder="Ej: 100000"></div>
+            <div><label for="fgSenaQ">Quién la pagó</label><select id="fgSenaQ" class="ppl-sel"></select></div>
+          </div>
+          <label class="chk"><input type="checkbox" id="fgSenaOk"> Seña abonada</label>
+        </fieldset>
+
+        <fieldset class="box">
+          <legend id="lgSaldo">Pago</legend>
+          <p class="sm muted" id="saldoTxt" style="margin:6px 0 0"></p>
+          <label for="fgSaldoQ">Quién paga / pagó</label><select id="fgSaldoQ" class="ppl-sel"></select>
+          <label class="chk"><input type="checkbox" id="fgSaldoOk"> Abonado</label>
+        </fieldset>
+
+        <details class="who" id="dEntre">
+          <summary>Se divide entre: <span id="entreTxt">todos los que ponen plata</span></summary>
+          <p class="sm muted" style="margin:6px 0 0">Dejá todo sin marcar para dividir entre todos los que tienen “Pone plata” en Invitados. Marcá personas solo si este gasto es de algunos.</p>
+          <div class="picks" id="fgEntre"></div>
+        </details>
+
+        <label for="fgNota">Nota (opcional)</label><input id="fgNota" maxlength="120" placeholder="Ej: ticket en el grupo">
+        <div class="row">
+          <button class="btn" id="fgSave">Agregar gasto</button>
+          <button type="button" class="btn ghost" id="fgCancel" hidden>Cancelar</button>
+          <button type="button" class="btn ghost" id="fgDel" hidden>Borrar</button>
+        </div>
+      </form>
+    </div>
+    <div>
+      <div class="big">
+        <div><b id="gTotal">–</b><span>gastos totales</span></div>
+        <div><b id="gPagado">–</b><span>ya abonado</span></div>
+        <div><b id="gPend">–</b><span>falta abonar</span></div>
+      </div>
+      <div class="filter"><input id="gfq" type="search" placeholder="Buscar gasto o persona…" aria-label="Buscar gastos"></div>
+      <div id="gList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CUENTAS -->
+<section class="view" id="v-cuentas">
+  <h2 style="font-size:36px;color:var(--red);margin-bottom:6px">Cuentas por persona</h2>
+  <p class="muted" style="margin:0 0 14px">Cada gasto se divide en partes iguales entre quienes ponen plata (o entre las personas elegidas en ese gasto). “Ya puso” cuenta solo lo que está marcado como abonado.</p>
+  <div class="big">
+    <div><b id="cN">–</b><span>personas que ponen</span></div>
+    <div><b id="cCada">–</b><span>parte de cada uno (si todos dividen todo)</span></div>
+  </div>
+  <div class="scroll"><table class="tbl"><thead><tr><th>Persona</th><th class="n">Le toca</th><th class="n">Ya puso</th><th class="n">Saldo hoy</th></tr></thead><tbody id="cBody"></tbody></table></div>
+  <p class="sm muted">Saldo en verde: le tienen que devolver. En rojo: tiene que poner. Se calcula sobre lo ya abonado; lo pendiente se suma cuando alguien lo paga.</p>
+  <h4>Para quedar a mano (con lo abonado hasta hoy)</h4>
+  <div id="txList"></div>
+</section>
+
+<!-- INVITADOS -->
+<section class="view" id="v-invitados">
+  <h2 style="font-size:36px;color:var(--red);margin-bottom:6px">Invitados</h2>
+  <p class="muted" style="margin:0 0 14px">Tocá el nombre para corregirlo. “Viene” confirma la asistencia y “Pone plata” lo incluye en la división de gastos (por ejemplo, los chicos no).</p>
+  <form class="addp" id="fp"><input id="fpN" maxlength="40" placeholder="Agregar a alguien a la lista" aria-label="Nombre nuevo"><button class="btn green">Agregar</button></form>
+  <div class="ppl" id="pList"></div>
+  <div id="seedBox" hidden style="margin-top:16px" class="panel">
+    <p style="margin:0 0 10px">La lista está vacía. ¿Cargo los invitados, el menú y los gastos que tenían en el Excel?</p>
+    <button class="btn green" id="seedBtn">Cargar datos del Excel</button>
+  </div>
+</section>
+
+<!-- HISTORIAL -->
+<section class="view" id="v-historial">
+  <h2 style="font-size:36px;color:var(--red);margin-bottom:6px">Quién cambió qué</h2>
+  <p class="muted" style="margin:0 0 14px">Los últimos 300 movimientos, del más nuevo al más viejo.</p>
+  <ul class="log" id="logList"></ul>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIPOS=['Entrada','Plato principal','Postre','Bebida','Decoración','Otros'];
+const fmt=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0});
+const money=n=>fmt.format(Math.round(n||0));
+const now=()=>Date.now();
+const ago=t=>{if(!t)return'';const m=Math.round((now()-t)/60000);if(m<1)return'recién';if(m<60)return`hace ${m} min`;const h=Math.round(m/60);if(h<24)return`hace ${h} h`;return new Date(t).toLocaleDateString('es-AR',{day:'numeric',month:'short'})};
+const parseMonto=s=>{s=String(s??'').replace(/[$\s]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');return+s||0};
+const st={personas:[],aportes:[],gastos:[],reintegros:[],historial:[]};
+let yo='';try{yo=localStorage.getItem('navidad-yo')||''}catch(e){}
+function setStatus(t,warn){const e=$('#status');e.textContent=t;e.classList.toggle('warn',!!warn)}
+
+/* ---------- capa de datos: Firebase o modo prueba local ---------- */
+const COLS=['personas','aportes','gastos','reintegros','historial'];
+const cfg=window.FIREBASE_CONFIG||{};
+const online=!!(cfg.projectId&&window.firebase);
+let fs=null;
+const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const LKEY='navidad-familion-local';
+function lread(){try{return JSON.parse(localStorage.getItem(LKEY))||{}}catch(e){return{}}}
+function lwrite(o){try{localStorage.setItem(LKEY,JSON.stringify(o))}catch(e){}}
+function lpublish(){const o=lread();for(const c of COLS){st[c]=Object.entries(o[c]||{}).map(([id,d])=>({id,...d}))}st.historial.sort((a,b)=>b.t-a.t);st.historial=st.historial.slice(0,300);renderAll()}
+const DB={
+  async add(col,data){if(online){await fs.collection(col).add(data)}else{const o=lread();(o[col]=o[col]||{})[uidGen()]=data;lwrite(o);lpublish()}},
+  async set(col,id,data){if(online){await fs.collection(col).doc(id).set(data)}else{const o=lread();(o[col]=o[col]||{})[id]=data;lwrite(o);lpublish()}},
+  async update(col,id,data){if(online){await fs.collection(col).doc(id).update(data)}else{const o=lread();o[col]=o[col]||{};o[col][id]={...(o[col][id]||{}),...data};lwrite(o);lpublish()}},
+  async del(col,id){if(online){await fs.collection(col).doc(id).delete()}else{const o=lread();if(o[col])delete o[col][id];lwrite(o);lpublish()}}
+};
+async function log(accion,detalle){try{await DB.add('historial',{t:now(),quien:yo,accion,detalle})}catch(e){}}
+function needYo(){if(!yo){setStatus('Primero elegí tu nombre arriba, en “Soy”, así queda registrado quién cargó cada cosa.',true);$('#yo').focus();return true}return false}
+async function guard(fn,okMsg){if(needYo())return;try{await fn();setStatus(okMsg||(online?'Guardado ✓ — todos ya lo ven.':'Guardado ✓ (modo prueba: solo en este navegador).'))}catch(e){console.error(e);setStatus('No se pudo guardar: '+(e?.message||e)+'. Probá de nuevo.',true)}}
+
+/* ---------- guirnalda ---------- */
+{let s='<path d="M0 6 Q50 40 100 10 T200 10 T300 10 T400 10 T500 10 T600 10 T700 10 T800 10 T900 10 T1000 10" stroke="#0b3b28" stroke-width="3" fill="none"/>';
+const cols=['#f2b632','#ffffff','#5fd38f','#ffd166','#8fd3ff'];
+for(let i=0;i<20;i++){const x=25+i*50,y=i%2?22:30;s+=`<g class="bulb"><rect x="${x-3}" y="${y-10}" width="6" height="6" fill="#0b3b28"/><ellipse cx="${x}" cy="${y+3}" rx="6" ry="9" fill="${cols[i%5]}"/></g>`}
+$('#lights').innerHTML=s}
+
+/* ---------- solapas ---------- */
+const views=['menu','gastos','cuentas','invitados','historial'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'menu';
+ views.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',route);route();
+$('#fmTipo').innerHTML=TIPOS.map(t=>`<option>${t}</option>`).join('');
+
+/* ---------- personas en selects ---------- */
+const nombres=()=>st.personas.map(p=>p.nombre).sort((a,b)=>a.localeCompare(b,'es'));
+function setOpts(sel,first,all){const v=sel.value;sel.innerHTML=first+all.map(n=>`<option>${esc(n)}</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v}
+function fillPeople(){const all=nombres();
+ setOpts($('#yo'),'<option value="">— elegí tu nombre —</option>',all);$('#yo').value=all.includes(yo)?yo:'';
+ setOpts($('#fmQuien'),'<option>Cada uno</option>',all);
+ document.querySelectorAll('.ppl-sel').forEach(s=>setOpts(s,'<option value="">Sin definir</option>',all));
+ const marc=new Set([...document.querySelectorAll('#fgEntre input:checked')].map(i=>i.value));
+ $('#fgEntre').innerHTML=all.map(n=>`<label><input type="checkbox" value="${esc(n)}" ${marc.has(n)?'checked':''}> ${esc(n)}</label>`).join('');entreLabel()}
+$('#yo').addEventListener('change',e=>{yo=e.target.value;try{localStorage.setItem('navidad-yo',yo)}catch(x){}setStatus(yo?`¡Hola ${yo}! Ya podés cargar cosas.`:'Elegí tu nombre para cargar cosas.')});
+
+/* ---------- MENÚ ---------- */
+let editA=null;
+function renderMenu(){const q=$('#mfq').value.trim().toLowerCase();
+ if(!st.aportes.length){$('#menuList').innerHTML='<div class="empty">Todavía nadie anotó nada. ¡Sé el primero!</div>';return}
+ const list=st.aportes.filter(a=>!q||`${a.que} ${a.quien} ${a.nota||''}`.toLowerCase().includes(q));
+ $('#menuList').innerHTML=TIPOS.map(t=>{const its=list.filter(a=>(TIPOS.includes(a.tipo)?a.tipo:'Otros')===t);if(!its.length)return'';
+  return`<div class="cat"><h3>${t} <i>${its.length}</i></h3>${its.map(a=>`<button class="item" data-id="${esc(a.id)}"><b>${esc(a.que)}${a.cantidad?` <span class="muted sm">· ${esc(a.cantidad)}</span>`:''}</b><span class="who">${esc(a.quien||'Sin asignar')}</span><span class="meta">${a.nota?esc(a.nota)+' · ':''}${a.editQuien?`editado por ${esc(a.editQuien)} ${ago(a.editT)}`:a.porQuien?`cargado por ${esc(a.porQuien)} ${ago(a.t)}`:''}</span></button>`).join('')}</div>`}).join('')||'<div class="empty">Nada coincide con la búsqueda.</div>'}
+$('#mfq').addEventListener('input',renderMenu);
+$('#menuList').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;const a=st.aportes.find(x=>x.id===b.dataset.id);if(!a)return;
+ editA=a;$('#fmQue').value=a.que;$('#fmTipo').value=TIPOS.includes(a.tipo)?a.tipo:'Otros';$('#fmQuien').value=a.quien||'Cada uno';$('#fmCant').value=a.cantidad||'';$('#fmNota').value=a.nota||'';
+ $('#fmTitle').textContent='Editar';$('#fmSave').textContent='Guardar cambios';$('#fmCancel').hidden=$('#fmDel').hidden=false;$('#fmDel').textContent='Borrar';
+ scrollTo({top:$('#fm').getBoundingClientRect().top+scrollY-120,behavior:'smooth'});$('#fmQue').focus({preventScroll:true})});
+function resetA(){editA=null;$('#fm').reset();fillPeople();if(nombres().includes(yo))$('#fmQuien').value=yo;$('#fmTitle').textContent='¿Qué llevás?';$('#fmSave').textContent='Agregar';$('#fmCancel').hidden=$('#fmDel').hidden=true}
+$('#fmCancel').addEventListener('click',resetA);
+$('#fm').addEventListener('submit',e=>{e.preventDefault();const d={que:$('#fmQue').value.trim(),tipo:$('#fmTipo').value,quien:$('#fmQuien').value,cantidad:$('#fmCant').value.trim(),nota:$('#fmNota').value.trim()};if(!d.que)return;
+ guard(async()=>{if(editA){const p=editA;await DB.update('aportes',p.id,{...d,editQuien:yo,editT:now()});
+   const ch=[];if(p.que!==d.que)ch.push(`“${p.que}” → “${d.que}”`);if(p.quien!==d.quien)ch.push(`lo lleva ${p.quien} → ${d.quien}`);if((p.cantidad||'')!==d.cantidad)ch.push(`cantidad → ${d.cantidad||'—'}`);if(p.tipo!==d.tipo)ch.push(`tipo → ${d.tipo}`);if((p.nota||'')!==d.nota)ch.push('nota');
+   await log('editó en el menú',`${d.que}${ch.length?': '+ch.join(', '):''}`)}
+  else{await DB.add('aportes',{...d,porQuien:yo,t:now()});await log('agregó al menú',`${d.que} (${d.tipo}) — lo lleva ${d.quien}`)}
+  resetA()})});
+$('#fmDel').addEventListener('click',()=>{if(!editA)return;const b=$('#fmDel');if(b.textContent==='Borrar'){b.textContent='¿Seguro? Tocá de nuevo';return}
+ const a=editA;guard(async()=>{await DB.del('aportes',a.id);await log('borró del menú',`${a.que} (lo llevaba ${a.quien})`);resetA()})});
+
+/* ---------- GASTOS ---------- */
+let editG=null;
+/* un gasto guarda: concepto,total,conSena,senaMonto,senaQuien,senaOk,saldoQuien,saldoOk,entre[],nota */
+const pagosDe=g=>{const t=+g.total||0;const out=[];
+ if(g.conSena){const s=Math.min(+g.senaMonto||0,t);out.push({tipo:'Seña',monto:s,quien:g.senaQuien||'',ok:!!g.senaOk});if(t-s>0)out.push({tipo:'Saldo',monto:t-s,quien:g.saldoQuien||'',ok:!!g.saldoOk})}
+ else out.push({tipo:'Pago',monto:t,quien:g.saldoQuien||'',ok:!!g.saldoOk});return out};
+function syncForm(){const con=$('#fgConSena').checked;$('#bxSena').hidden=!con;$('#lgSaldo').textContent=con?'Saldo (lo que falta después de la seña)':'Pago';
+ const t=parseMonto($('#fgTotal').value),s=parseMonto($('#fgSenaM').value);
+ $('#saldoTxt').textContent=con?(t?`Saldo: ${money(Math.max(t-s,0))}`:''):(t?`Monto: ${money(t)}`:'');
+ $('#fgSaldoOk').parentElement.lastChild.textContent=con?' Saldo abonado':' Abonado'}
+['#fgConSena','#fgTotal','#fgSenaM'].forEach(s=>$(s).addEventListener('input',syncForm));
+function entreLabel(){const m=[...document.querySelectorAll('#fgEntre input:checked')].map(i=>i.value);$('#entreTxt').textContent=m.length?`${m.length} persona${m.length>1?'s':''} elegida${m.length>1?'s':''}`:'todos los que ponen plata'}
+$('#fgEntre').addEventListener('change',entreLabel);
+
+function renderGastos(){const c=calc();
+ $('#gTotal').textContent=money(c.total);$('#gPagado').textContent=money(c.pagado);$('#gPend').textContent=money(c.total-c.pagado);
+ const q=$('#gfq').value.trim().toLowerCase();
+ const list=st.gastos.filter(g=>!q||`${g.concepto} ${g.senaQuien||''} ${g.saldoQuien||''} ${g.nota||''}`.toLowerCase().includes(q)).sort((a,b)=>(b.t||0)-(a.t||0));
+ $('#gList').innerHTML=list.length?list.map(g=>{const ps=pagosDe(g);const n=(g.entre&&g.entre.length)?g.entre.length:c.n;
+  return`<div class="g" tabindex="0" role="button" data-id="${esc(g.id)}"><div class="top"><b>${esc(g.concepto)}</b><span class="amt">${money(g.total)}</span></div>
+  <div class="pg">${ps.map(p=>`<span class="tag ${p.ok?'ok':'pend'}">${p.tipo} ${money(p.monto)} · ${p.ok?'abonado':'pendiente'}${p.quien?' · '+esc(p.quien):''}</span>`).join('')}</div>
+  <div class="sm muted" style="margin-top:6px">Se divide entre ${g.entre&&g.entre.length?esc(g.entre.join(', ')):'todos los que ponen'} (${n?money((+g.total||0)/n)+' c/u':'nadie'})${g.nota?' · '+esc(g.nota):''} · ${g.editQuien?`editado por ${esc(g.editQuien)} ${ago(g.editT)}`:`cargado por ${esc(g.porQuien||'')} ${ago(g.t)}`}</div></div>`}).join(''):'<div class="empty">Todavía no hay gastos cargados.</div>'}
+$('#gfq').addEventListener('input',renderGastos);
+function openG(id){const g=st.gastos.find(x=>x.id===id);if(!g)return;editG=g;
+ $('#fgQue').value=g.concepto||'';$('#fgTotal').value=g.total||'';$('#fgConSena').checked=!!g.conSena;$('#fgSenaM').value=g.senaMonto||'';$('#fgSenaQ').value=g.senaQuien||'';$('#fgSenaOk').checked=!!g.senaOk;
+ $('#fgSaldoQ').value=g.saldoQuien||'';$('#fgSaldoOk').checked=!!g.saldoOk;$('#fgNota').value=g.nota||'';
+ const set=new Set(g.entre||[]);document.querySelectorAll('#fgEntre input').forEach(i=>i.checked=set.has(i.value));entreLabel();$('#dEntre').open=set.size>0;
+ syncForm();$('#fgTitle').textContent='Editar gasto';$('#fgSave').textContent='Guardar cambios';$('#fgCancel').hidden=$('#fgDel').hidden=false;$('#fgDel').textContent='Borrar';
+ scrollTo({top:$('#fg').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
+$('#gList').addEventListener('click',e=>{const g=e.target.closest('.g');if(g)openG(g.dataset.id)});
+$('#gList').addEventListener('keydown',e=>{const g=e.target.closest('.g');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openG(g.dataset.id)}});
+function resetG(){editG=null;$('#fg').reset();document.querySelectorAll('#fgEntre input').forEach(i=>i.checked=false);$('#dEntre').open=false;fillPeople();syncForm();$('#fgTitle').textContent='Cargar gasto';$('#fgSave').textContent='Agregar gasto';$('#fgCancel').hidden=$('#fgDel').hidden=true}
+$('#fgCancel').addEventListener('click',resetG);
+const descPagos=g=>pagosDe(g).map(p=>`${p.tipo.toLowerCase()} ${money(p.monto)} ${p.ok?'abonada/o':'pendiente'}${p.quien?' ('+p.quien+')':''}`).join(', ');
+$('#fg').addEventListener('submit',e=>{e.preventDefault();const total=parseMonto($('#fgTotal').value);if(!(total>0)){setStatus('El costo total tiene que ser un número mayor a cero.',true);return}
+ const conSena=$('#fgConSena').checked,senaMonto=parseMonto($('#fgSenaM').value);
+ if(conSena&&!(senaMonto>0)){setStatus('Poné el monto de la seña (o destildá “Tiene seña”).',true);return}
+ if(conSena&&senaMonto>total){setStatus('La seña no puede ser mayor que el total.',true);return}
+ const d={concepto:$('#fgQue').value.trim(),total,conSena,senaMonto:conSena?senaMonto:0,senaQuien:conSena?$('#fgSenaQ').value:'',senaOk:conSena&&$('#fgSenaOk').checked,
+  saldoQuien:$('#fgSaldoQ').value,saldoOk:$('#fgSaldoOk').checked,entre:[...document.querySelectorAll('#fgEntre input:checked')].map(i=>i.value),nota:$('#fgNota').value.trim()};
+ if(!d.concepto)return;
+ if([...pagosDe(d)].some(p=>p.ok&&!p.quien)){setStatus('Si marcás algo como abonado, elegí quién lo pagó.',true);return}
+ guard(async()=>{if(editG){const p=editG;await DB.update('gastos',p.id,{...d,editQuien:yo,editT:now()});
+   const ch=[];if(p.concepto!==d.concepto)ch.push(`nombre → ${d.concepto}`);if(+p.total!==total)ch.push(`total ${money(p.total)} → ${money(total)}`);
+   const a=descPagos(p),b=descPagos(d);if(a!==b)ch.push(b);if(JSON.stringify(p.entre||[])!==JSON.stringify(d.entre))ch.push('cambió entre quiénes se divide');
+   await log('editó un gasto',`${d.concepto}${ch.length?': '+ch.join('; '):''}`)}
+  else{await DB.add('gastos',{...d,porQuien:yo,t:now()});await log('cargó un gasto',`${d.concepto} ${money(total)} — ${descPagos(d)}`)}
+  resetG()})});
+$('#fgDel').addEventListener('click',()=>{if(!editG)return;const b=$('#fgDel');if(b.textContent==='Borrar'){b.textContent='¿Seguro? Tocá de nuevo';return}
+ const g=editG;guard(async()=>{await DB.del('gastos',g.id);await log('borró un gasto',`${g.concepto} ${money(g.total)}`);resetG()})});
+
+/* ---------- CUENTAS ---------- */
+function calc(){const ponen=st.personas.filter(p=>p.divide).map(p=>p.nombre);const n=ponen.length;
+ const r={};const P=k=>r[k]=r[k]||{toca:0,tocaPag:0,puso:0};
+ let total=0,pagado=0;
+ for(const g of st.gastos){const t=+g.total||0;total+=t;const ent=(g.entre&&g.entre.length)?g.entre:ponen;
+  const pg=pagosDe(g);const ab=pg.filter(p=>p.ok&&p.quien).reduce((s,p)=>s+p.monto,0);pagado+=ab;
+  if(ent.length){for(const k of ent){P(k).toca+=t/ent.length;P(k).tocaPag+=ab/ent.length}}
+  for(const p of pg)if(p.ok&&p.quien)P(p.quien).puso+=p.monto}
+ for(const x of st.reintegros){P(x.de).puso+=+x.monto||0;P(x.a).puso-=+x.monto||0}
+ const deb=[],cre=[];for(const[k,v]of Object.entries(r)){const b=v.puso-v.tocaPag;v.saldo=b;if(b<-1)deb.push([k,-b]);else if(b>1)cre.push([k,b])}
+ deb.sort((a,b)=>b[1]-a[1]);cre.sort((a,b)=>b[1]-a[1]);const tx=[];let i=0,j=0;
+ while(i<deb.length&&j<cre.length){const m=Math.min(deb[i][1],cre[j][1]);tx.push({de:deb[i][0],a:cre[j][0],monto:Math.round(m)});deb[i][1]-=m;cre[j][1]-=m;if(deb[i][1]<1)i++;if(cre[j][1]<1)j++}
+ return{r,n,total,pagado,tx,cada:n?total/n:0}}
+function renderCuentas(){const c=calc();
+ $('#cN').textContent=c.n;$('#cCada').textContent=money(c.cada);$('#sTotal').textContent=money(c.total);$('#sCada').textContent=money(c.cada);
+ const rows=Object.entries(c.r).filter(([,v])=>v.toca>0.5||Math.abs(v.puso)>0.5).sort((a,b)=>a[0].localeCompare(b[0],'es'));
+ $('#cBody').innerHTML=rows.length?rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${money(v.toca)}</td><td class="n">${money(v.puso)}</td><td class="n ${v.saldo>1?'pos':v.saldo<-1?'neg':''}">${Math.abs(v.saldo)<1?'a mano':(v.saldo>0?'+':'−')+money(Math.abs(v.saldo))}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">Todavía no hay gastos.</td></tr>';
+ let h=c.tx.map(t=>`<div class="tx"><b>${esc(t.de)}</b> le pasa a <b>${esc(t.a)}</b><span class="amt">${money(t.monto)}</span><button class="chip" data-de="${esc(t.de)}" data-a="${esc(t.a)}" data-m="${t.monto}">Ya pagó ✓</button></div>`).join('');
+ if(!c.n&&st.gastos.length)h=`<div class="tx">Nadie tiene marcado “Pone plata” en Invitados.</div>`+h;
+ const rs=st.reintegros.slice().sort((a,b)=>(b.t||0)-(a.t||0));
+ $('#txList').innerHTML=(h||'<div class="empty">¡Están todos a mano! 🎄</div>')+(rs.length?`<p class="sm muted" style="margin:14px 0 6px">Reintegros ya hechos:</p>`+rs.map(x=>`<div class="tx sm"><span>${esc(x.de)} → ${esc(x.a)}</span><span class="muted">${ago(x.t)}, marcó ${esc(x.quien||'')}</span><span class="amt" style="font-size:15px">${money(x.monto)}</span><button class="chip" data-undo="${esc(x.id)}">Deshacer</button></div>`).join(''):'')}
+$('#txList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.undo){const x=st.reintegros.find(y=>y.id===b.dataset.undo);if(!x)return;guard(async()=>{await DB.del('reintegros',x.id);await log('deshizo un reintegro',`${x.de} → ${x.a} ${money(x.monto)}`)});return}
+ const d={de:b.dataset.de,a:b.dataset.a,monto:+b.dataset.m};guard(async()=>{await DB.add('reintegros',{...d,quien:yo,t:now()});await log('marcó un reintegro como pagado',`${d.de} le pasó ${money(d.monto)} a ${d.a}`)})});
+
+/* ---------- INVITADOS ---------- */
+function renderPeople(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pList input'))return;
+ const ps=st.personas.slice().sort((a,b)=>(b.asiste-a.asiste)||a.nombre.localeCompare(b.nombre,'es'));
+ $('#pList').innerHTML=ps.map(p=>`<div class="p"><input value="${esc(p.nombre)}" data-id="${esc(p.id)}" maxlength="40" aria-label="Nombre"><button class="chip ${p.asiste?'on':'no'}" data-id="${esc(p.id)}" data-f="asiste" aria-pressed="${!!p.asiste}">${p.asiste?'Viene':'No confirmó'}</button><button class="chip ${p.divide?'on':''}" data-id="${esc(p.id)}" data-f="divide" aria-pressed="${!!p.divide}">Pone plata</button><button class="chip x" data-del="${esc(p.id)}" title="Quitar de la lista" aria-label="Quitar">×</button></div>`).join('');
+ $('#seedBox').hidden=st.personas.length>0;
+ $('#sAsisten').textContent=st.personas.filter(p=>p.asiste).length}
+$('#pList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.del){const p=st.personas.find(x=>x.id===b.dataset.del);if(!p)return;if(b.textContent==='×'){b.textContent='¿Quitar?';return}
+  guard(async()=>{await DB.del('personas',p.id);await log('quitó un invitado',p.nombre)});return}
+ const p=st.personas.find(x=>x.id===b.dataset.id);if(!p)return;const f=b.dataset.f,v=!p[f];
+ guard(async()=>{await DB.update('personas',p.id,{[f]:v});await log('cambió un invitado',`${p.nombre}: ${f==='asiste'?(v?'viene':'no confirmó'):(v?'pone plata':'no pone plata')}`)})});
+$('#pList').addEventListener('change',e=>{const i=e.target.closest('input[data-id]');if(!i)return;const p=st.personas.find(x=>x.id===i.dataset.id);const n=i.value.trim();
+ if(!p||!n||n===p.nombre){if(p)i.value=p.nombre;return}
+ if(st.personas.some(x=>x.id!==p.id&&x.nombre.toLowerCase()===n.toLowerCase())){setStatus(`Ya hay alguien llamado ${n}.`,true);i.value=p.nombre;return}
+ guard(async()=>{await DB.update('personas',p.id,{nombre:n});
+  for(const a of st.aportes)if(a.quien===p.nombre)await DB.update('aportes',a.id,{quien:n});
+  for(const g of st.gastos){const ch={};if(g.senaQuien===p.nombre)ch.senaQuien=n;if(g.saldoQuien===p.nombre)ch.saldoQuien=n;if((g.entre||[]).includes(p.nombre))ch.entre=g.entre.map(x=>x===p.nombre?n:x);if(Object.keys(ch).length)await DB.update('gastos',g.id,ch)}
+  for(const x of st.reintegros){const ch={};if(x.de===p.nombre)ch.de=n;if(x.a===p.nombre)ch.a=n;if(Object.keys(ch).length)await DB.update('reintegros',x.id,ch)}
+  if(yo===p.nombre){yo=n;try{localStorage.setItem('navidad-yo',n)}catch(e){}}
+  await log('renombró un invitado',`${p.nombre} → ${n}`)});i.blur()});
+$('#fp').addEventListener('submit',e=>{e.preventDefault();const n=$('#fpN').value.trim();if(!n)return;
+ if(st.personas.some(p=>p.nombre.toLowerCase()===n.toLowerCase())){setStatus(`${n} ya está en la lista.`,true);return}
+ const go=async()=>{await DB.add('personas',{nombre:n,asiste:true,divide:true});await log('agregó un invitado',n);$('#fpN').value=''};
+ if(!yo&&!st.personas.length){go();return}guard(go)});
+
+/* datos iniciales del Excel */
+const SEED_SI='German,Tia Colito,Titu,Flor,Matias,Gus,Mile,Prisci,Carla,Mariano,Milo,Male,Federico,Santi,More,Sami,Lucio,Luca,Mama,Tia Greis,Tia Adri,Tio Alfredo,Lucilongui,Marco,Sere,Oli,Mariana,Roman,Clara,Nacho,Clara (2),Luna,Esme'.split(',');
+const SEED_NO=['Sandra','Helena','Papin'];
+$('#seedBtn').addEventListener('click',async()=>{const b=$('#seedBtn');if(st.personas.length)return;b.disabled=true;b.textContent='Cargando…';
+ try{const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  for(const n of SEED_SI)await DB.set('personas',slug(n),{nombre:n,asiste:true,divide:true});
+  for(const n of SEED_NO)await DB.set('personas',slug(n),{nombre:n,asiste:false,divide:false});
+  const t=now(),A=(id,que,tipo,quien,nota)=>DB.set('aportes',id,{que,tipo,quien,cantidad:'',nota:nota||'',porQuien:'Excel original',t});
+  await A('arrollados','Arrollados','Entrada','Sami');await A('vitel-tone','Vitel toné','Plato principal','Carla');await A('bebida','Bebida','Bebida','Cada uno');
+  await A('comida','Comida','Otros','Cada uno','Cada uno trae algo');await A('parlante','Parlante y micrófono','Otros','Federico');
+  await A('decoracion','Decoración','Decoración','Cada uno','Falta definir quién');await A('rollo','Rollo de cocina','Otros','Cada uno','Falta definir quién');
+  const G=(id,concepto,total)=>DB.set('gastos',id,{concepto,total,conSena:false,senaMonto:0,senaQuien:'',senaOk:false,saldoQuien:'',saldoOk:false,entre:[],nota:'Del Excel: falta indicar quién pagó',porQuien:'Excel original',t});
+  await G('juegos','Juegos',325000);await G('manteleria','Mantelería',329840);
+  await DB.add('historial',{t,quien:yo||'Alguien',accion:'cargó los datos del Excel',detalle:'36 invitados, 7 cosas del menú y 2 gastos'});
+  setStatus('Listo, cargué los datos del Excel ✓')}catch(e){setStatus('No se pudieron cargar los datos: '+(e?.message||e),true);b.disabled=false;b.textContent='Cargar datos del Excel'}});
+
+/* ---------- HISTORIAL ---------- */
+function renderLog(){$('#logList').innerHTML=st.historial.length?st.historial.map(l=>`<li><time>${new Date(l.t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time><span><b>${esc(l.quien||'Alguien')}</b> ${esc(l.accion)}: ${esc(l.detalle)}</span></li>`).join(''):'<li class="muted">Sin movimientos todavía.</li>'}
+
+function renderAll(){fillPeople();renderMenu();renderGastos();renderCuentas();renderPeople();renderLog();$('#sAportes').textContent=st.aportes.length}
+syncForm();
+
+/* ---------- conexión ---------- */
+if(online){
+ try{firebase.initializeApp(cfg);fs=firebase.firestore()}catch(e){setStatus('La configuración de Firebase tiene un error: '+e.message,true)}
+ if(fs){const timer=setTimeout(()=>setStatus('La lista tarda en cargar. Revisá tu conexión o la configuración de Firebase.',true),10000);
+  const ok=()=>{clearTimeout(timer);setStatus(yo?`Conectado como ${yo}. Los cambios se ven al instante.`:'Conectado. Elegí tu nombre arriba (“Soy”) para cargar cosas.')};
+  const err=e=>{clearTimeout(timer);setStatus('No se pudo leer la lista: '+(e?.message||e)+'. Revisá las reglas de Firestore.',true)};
+  for(const c of COLS){const q=c==='historial'?fs.collection(c).orderBy('t','desc').limit(300):fs.collection(c);
+   q.onSnapshot(s=>{st[c]=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache)ok();renderAll()},err)}}
+}else{
+ setStatus('Modo prueba: los datos se guardan solo en este navegador. Para compartir, pegá la configuración de Firebase en el archivo.',true);
+ addEventListener('storage',e=>{if(e.key===LKEY)lpublish()});lpublish();
+}
+}
+</script>
+</body>
+</html>
