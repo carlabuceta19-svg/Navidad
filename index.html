@@ -100,6 +100,21 @@ details.who summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:12p
 .g .top b{font-size:17px}.g .top .amt{margin-left:auto;font-weight:800;font-size:18px;white-space:nowrap}
 .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tag{font-size:13px;border-radius:999px;padding:2px 10px;font-weight:700;white-space:nowrap}
+.g.pres{border-style:dashed;background:transparent}
+.tag.prs{background:var(--line);color:var(--ink)}
+.adjs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.adjb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer;max-width:100%}
+.adjb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adjb:hover{border-color:var(--gold)}
+.filebtn{position:relative;display:inline-flex!important;align-items:center;gap:6px;border:1px dashed var(--pine);color:var(--pine);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;margin:0!important}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0}
+.filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.adjl{list-style:none;margin:8px 0 0;padding:0}
+.adjl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.adjl li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adjl li button{border:0;background:transparent;color:var(--pine);font-weight:800;cursor:pointer;min-height:36px;padding:0 8px}
+.adjl li button[data-rm],.adjl li button[data-rmp]{color:var(--red);font-size:18px}
+.adjl li .new{font-size:12px;color:var(--pine);font-weight:800}
 .tag.ok{background:var(--pinebg);color:var(--pine)}.tag.pend{background:var(--goldbg);color:#8a5a00}
 @media (prefers-color-scheme:dark){.tag.pend{color:var(--gold)}}
 .tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -261,6 +276,10 @@ h4{margin:26px 0 10px;font-size:18px}
       <form id="fg">
         <label for="fgQue">En qué se gasta</label><input id="fgQue" required maxlength="80" placeholder="Ej: Salón, Mantelería">
         <label for="fgTotal">Costo total ($)</label><input id="fgTotal" required inputmode="decimal" placeholder="Ej: 329840">
+        <label for="fgEstado">Estado</label>
+        <select id="fgEstado"><option value="confirmado">Confirmado — entra en las cuentas</option><option value="presupuesto">Presupuesto — para consultar, todavía no se divide</option></select>
+        <p class="sm muted" id="presTxt" hidden style="margin:8px 0 0">Los presupuestos no suman en las cuentas. Cuando decidan, cambiá el estado a “Confirmado” y cargá quién paga.</p>
+        <div id="bxPagos">
         <label class="chk"><input type="checkbox" id="fgConSena"> Tiene seña</label>
 
         <fieldset class="box" id="bxSena" hidden>
@@ -285,7 +304,16 @@ h4{margin:26px 0 10px;font-size:18px}
           <div class="picks" id="fgEntre"></div>
         </details>
 
+        </div>
         <label for="fgNota">Nota (opcional)</label><input id="fgNota" maxlength="120" placeholder="Ej: ticket en el grupo">
+        <fieldset class="box">
+          <legend>Presupuesto o comprobantes</legend>
+          <p class="sm muted" style="margin:6px 0 8px">Adjuntá el PDF o una foto (hasta 5 MB) para que todos lo puedan consultar.</p>
+          <label class="filebtn"><input type="file" id="fgFile" accept="application/pdf,image/*" multiple> 📎 Elegir PDF o foto</label>
+          <label for="fgLink">…o pegá un link (Drive, web del local, etc.)</label>
+          <input id="fgLink" type="url" placeholder="https://…">
+          <ul class="adjl" id="fgAdj"></ul>
+        </fieldset>
         <div class="row">
           <button class="btn" id="fgSave">Agregar gasto</button>
           <button type="button" class="btn ghost" id="fgCancel" hidden>Cancelar</button>
@@ -298,6 +326,7 @@ h4{margin:26px 0 10px;font-size:18px}
         <div><b id="gTotal">–</b><span>gastos totales</span></div>
         <div><b id="gPagado">–</b><span>ya abonado</span></div>
         <div><b id="gPend">–</b><span>falta abonar</span></div>
+        <div><b id="gPres">–</b><span>en presupuestos (no suman)</span></div>
       </div>
       <div class="filter"><input id="gfq" type="search" placeholder="Buscar gasto o persona…" aria-label="Buscar gastos"></div>
       <div id="gList"></div>
@@ -338,7 +367,7 @@ h4{margin:26px 0 10px;font-size:18px}
   <p class="muted" style="margin:0 0 14px">Los últimos 300 movimientos, del más nuevo al más viejo.</p>
   <ul class="log" id="logList"></ul>
 </section>
-<p class="sm muted" style="text-align:center;margin:40px 0 0">Versión 6 · 9 dic</p>
+<p class="sm muted" style="text-align:center;margin:40px 0 0">Versión 7 · 10 dic</p>
 </main>
 
 <script>
@@ -351,12 +380,12 @@ const money=n=>fmt.format(Math.round(n||0));
 const now=()=>Date.now();
 const ago=t=>{if(!t)return'';const m=Math.round((now()-t)/60000);if(m<1)return'recién';if(m<60)return`hace ${m} min`;const h=Math.round(m/60);if(h<24)return`hace ${h} h`;return new Date(t).toLocaleDateString('es-AR',{day:'numeric',month:'short'})};
 const parseMonto=s=>{s=String(s??'').replace(/[$\s]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');return+s||0};
-const st={personas:[],aportes:[],gastos:[],reintegros:[],historial:[]};
+const st={personas:[],aportes:[],gastos:[],reintegros:[],historial:[],adjuntos:[]};
 let yo='';try{yo=localStorage.getItem('navidad-yo')||''}catch(e){}
 function setStatus(t,warn){const e=$('#status');e.textContent=t;e.classList.toggle('warn',!!warn)}
 
 /* ---------- capa de datos: Firebase o modo prueba local ---------- */
-const COLS=['personas','aportes','gastos','reintegros','historial'];
+const COLS=['personas','aportes','gastos','reintegros','historial','adjuntos'];
 const cfg=window.FIREBASE_CONFIG||{};
 const online=!!(cfg.projectId&&window.firebase);
 let fs=null;
@@ -369,6 +398,7 @@ const DB={
   async add(col,data){if(online){await fs.collection(col).add(data)}else{const o=lread();(o[col]=o[col]||{})[uidGen()]=data;lwrite(o);lpublish()}},
   async set(col,id,data){if(online){await fs.collection(col).doc(id).set(data)}else{const o=lread();(o[col]=o[col]||{})[id]=data;lwrite(o);lpublish()}},
   async update(col,id,data){if(online){await fs.collection(col).doc(id).update(data)}else{const o=lread();o[col]=o[col]||{};o[col][id]={...(o[col][id]||{}),...data};lwrite(o);lpublish()}},
+  async get(col,id){if(online){const s=await fs.collection(col).doc(id).get();return s.exists?s.data():null}const o=lread();return(o[col]||{})[id]||null},
   async del(col,id){if(online){await fs.collection(col).doc(id).delete()}else{const o=lread();if(o[col])delete o[col][id];lwrite(o);lpublish()}}
 };
 async function log(accion,detalle){try{await DB.add('historial',{t:now(),quien:yo,accion,detalle})}catch(e){}}
@@ -446,32 +476,67 @@ let editG=null;
 const pagosDe=g=>{const t=+g.total||0;const out=[];
  if(g.conSena){const s=Math.min(+g.senaMonto||0,t);out.push({tipo:'Seña',monto:s,quien:g.senaQuien||'',ok:!!g.senaOk});if(t-s>0)out.push({tipo:'Saldo',monto:t-s,quien:g.saldoQuien||'',ok:!!g.saldoOk})}
  else out.push({tipo:'Pago',monto:t,quien:g.saldoQuien||'',ok:!!g.saldoOk});return out};
-function syncForm(){const con=$('#fgConSena').checked;$('#bxSena').hidden=!con;$('#lgSaldo').textContent=con?'Saldo (lo que falta después de la seña)':'Pago';
+function syncForm(){const pr=$('#fgEstado').value==='presupuesto';$('#bxPagos').hidden=pr;$('#presTxt').hidden=!pr;const con=$('#fgConSena').checked;$('#bxSena').hidden=!con;$('#lgSaldo').textContent=con?'Saldo (lo que falta después de la seña)':'Pago';
  const t=parseMonto($('#fgTotal').value),s=parseMonto($('#fgSenaM').value);
  $('#saldoTxt').textContent=con?(t?`Saldo: ${money(Math.max(t-s,0))}`:''):(t?`Monto: ${money(t)}`:'');
  $('#fgSaldoOk').parentElement.lastChild.textContent=con?' Saldo abonado':' Abonado'}
-['#fgConSena','#fgTotal','#fgSenaM'].forEach(s=>$(s).addEventListener('input',syncForm));
+['#fgConSena','#fgTotal','#fgSenaM','#fgEstado'].forEach(s=>$(s).addEventListener('input',syncForm));$('#fgEstado').addEventListener('change',syncForm);
 function entreLabel(){const m=[...document.querySelectorAll('#fgEntre input:checked')].map(i=>i.value);$('#entreTxt').textContent=m.length?`${m.length} persona${m.length>1?'s':''} elegida${m.length>1?'s':''}`:'todos los que dividen gastos'}
 $('#fgEntre').addEventListener('change',entreLabel);
 
+/* adjuntos: metadatos en 'adjuntos', contenido en 'adjpartes' (trozos base64) */
+const CHUNK=700000,MAXB=5*1024*1024;
+let pendFiles=[];
+const adjDe=gid=>st.adjuntos.filter(a=>a.gastoId===gid).sort((a,b)=>(a.t||0)-(b.t||0));
+const icono=a=>a.url?'🔗':(a.tipo||'').startsWith('image/')?'🖼️':'📄';
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const readB64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>ko(r.error);r.readAsDataURL(blob)});
+async function achicarImagen(file){if(!file.type.startsWith('image/')||file.size<600000)return file;
+ try{const bmp=await createImageBitmap(file);const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+  return b&&b.size<file.size?new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
+async function subirAdj(gid,file,i,n){const f=await achicarImagen(file);if(f.size>MAXB)throw new Error(`“${file.name}” pesa ${kb(f.size)}; el máximo es 5 MB. Probá con un link de Drive.`);
+ setStatus(`Subiendo ${i}/${n}: ${f.name}…`);const b64=await readB64(f);const id=uidGen();const parts=Math.ceil(b64.length/CHUNK)||1;
+ for(let k=0;k<parts;k++)await DB.set('adjpartes',`${id}_${k}`,{data:b64.slice(k*CHUNK,(k+1)*CHUNK)});
+ await DB.set('adjuntos',id,{gastoId:gid,nombre:f.name,tipo:f.type||'application/octet-stream',tam:f.size,partes:parts,porQuien:yo,t:now()});return f.name}
+async function borrarAdj(a){if(!a.url)for(let k=0;k<(a.partes||0);k++)await DB.del('adjpartes',`${a.id}_${k}`);await DB.del('adjuntos',a.id)}
+async function abrirAdj(a,bajar){if(a.url){if(/^https:\/\//i.test(a.url))window.open(a.url,'_blank','noopener');return}
+ const w=bajar?null:window.open('','_blank');if(w)try{w.document.title=a.nombre;w.document.body.style.font='18px system-ui';w.document.body.textContent='Abriendo '+a.nombre+'…'}catch(e){}
+ try{setStatus('Abriendo '+a.nombre+'…');let s='';for(let k=0;k<a.partes;k++){const p=await DB.get('adjpartes',`${a.id}_${k}`);if(!p)throw new Error('falta una parte del archivo');s+=p.data}
+  const bin=atob(s);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u8],{type:a.tipo}));
+  if(w&&!w.closed)w.location.href=url;else{const l=document.createElement('a');l.href=url;l.download=a.nombre;document.body.appendChild(l);l.click();l.remove()}
+  setStatus('Listo: '+a.nombre);setTimeout(()=>URL.revokeObjectURL(url),120000)}catch(e){if(w&&!w.closed)w.close();setStatus('No se pudo abrir el archivo: '+(e?.message||e),true)}}
+function renderAdjForm(){const gid=editG?.id;const ex=gid?adjDe(gid):[];
+ $('#fgAdj').innerHTML=ex.map(a=>`<li><span>${icono(a)}</span><span class="nm">${esc(a.nombre)}</span><button type="button" data-open="${esc(a.id)}">Ver</button>${a.url?'':`<button type="button" data-dl="${esc(a.id)}">Descargar</button>`}<button type="button" data-rm="${esc(a.id)}" aria-label="Quitar adjunto">×</button></li>`).join('')
+  +pendFiles.map((f,i)=>`<li><span>${f.type.startsWith('image/')?'🖼️':'📄'}</span><span class="nm">${esc(f.name)}</span><span class="new">se sube al guardar</span><button type="button" data-rmp="${i}" aria-label="Sacar">×</button></li>`).join('')}
+$('#fgFile').addEventListener('change',e=>{for(const f of e.target.files){if(f.size>15*1024*1024){setStatus(`“${f.name}” es muy pesado (más de 15 MB). Subilo a Drive y pegá el link.`,true);continue}pendFiles.push(f)}e.target.value='';renderAdjForm()});
+$('#fgAdj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.rmp!=null){pendFiles.splice(+b.dataset.rmp,1);renderAdjForm();return}
+ if(b.dataset.open){const a=st.adjuntos.find(x=>x.id===b.dataset.open);if(a)abrirAdj(a);return}
+ if(b.dataset.dl){const a=st.adjuntos.find(x=>x.id===b.dataset.dl);if(a)abrirAdj(a,true);return}
+ if(b.dataset.rm){const a=st.adjuntos.find(x=>x.id===b.dataset.rm);if(!a)return;if(b.textContent==='×'){b.textContent='¿Quitar?';return}
+  guard(async()=>{await borrarAdj(a);await log('quitó un adjunto',`${a.nombre} de ${editG?.concepto||'un gasto'}`);renderAdjForm()})}});
 function renderGastos(){const c=calc();
- $('#gTotal').textContent=money(c.total);$('#gPagado').textContent=money(c.pagado);$('#gPend').textContent=money(c.total-c.pagado);
+ $('#gTotal').textContent=money(c.total);$('#gPagado').textContent=money(c.pagado);$('#gPend').textContent=money(c.total-c.pagado);$('#gPres').textContent=money(c.pres);
  const q=$('#gfq').value.trim().toLowerCase();
- const list=st.gastos.filter(g=>!q||`${g.concepto} ${g.senaQuien||''} ${g.saldoQuien||''} ${g.nota||''}`.toLowerCase().includes(q)).sort((a,b)=>(b.t||0)-(a.t||0));
+ const list=st.gastos.filter(g=>!q||`${g.concepto} ${g.senaQuien||''} ${g.saldoQuien||''} ${g.nota||''} ${adjDe(g.id).map(a=>a.nombre).join(' ')}`.toLowerCase().includes(q)).sort((a,b)=>((a.estado==='presupuesto')-(b.estado==='presupuesto'))||(b.t||0)-(a.t||0));
  $('#gList').innerHTML=list.length?list.map(g=>{const ps=pagosDe(g);const n=(g.entre&&g.entre.length)?g.entre.length:c.n;
-  return`<div class="g" tabindex="0" role="button" data-id="${esc(g.id)}"><div class="top"><b>${esc(g.concepto)}</b><span class="amt">${money(g.total)}</span></div>
-  <div class="pg">${ps.map(p=>`<span class="tag ${p.ok?'ok':'pend'}">${p.tipo} ${money(p.monto)} · ${p.ok?'abonado':'pendiente'}${p.quien?' · '+esc(p.quien):''}</span>`).join('')}</div>
-  <div class="sm muted" style="margin-top:6px">Se divide entre ${g.entre&&g.entre.length?esc(g.entre.join(', ')):'todos los que dividen gastos'} (${n?money((+g.total||0)/n)+' c/u':'nadie'})${g.nota?' · '+esc(g.nota):''} · ${g.editQuien?`editado por ${esc(g.editQuien)} ${ago(g.editT)}`:`cargado por ${esc(g.porQuien||'')} ${ago(g.t)}`}</div></div>`}).join(''):'<div class="empty">Todavía no hay gastos cargados.</div>'}
+  const pres=g.estado==='presupuesto';const ad=adjDe(g.id);
+  return`<div class="g${pres?' pres':''}" tabindex="0" role="button" data-id="${esc(g.id)}"><div class="top"><b>${esc(g.concepto)}</b>${pres?'<span class="tag prs">Presupuesto</span>':''}<span class="amt">${money(g.total)}</span></div>
+  ${ad.length?`<div class="adjs">${ad.map(a=>`<button type="button" class="adjb" data-adj="${esc(a.id)}" title="Abrir ${esc(a.nombre)}">${icono(a)} <span>${esc(a.nombre)}</span></button>`).join('')}</div>`:''}
+  ${pres?'':`<div class="pg">${ps.map(p=>`<span class="tag ${p.ok?'ok':'pend'}">${p.tipo} ${money(p.monto)} · ${p.ok?'abonado':'pendiente'}${p.quien?' · '+esc(p.quien):''}</span>`).join('')}</div>`}
+  <div class="sm muted" style="margin-top:6px">${pres?'Todavía no se divide':'Se divide entre '+(g.entre&&g.entre.length?esc(g.entre.join(', ')):'todos los que dividen gastos')} ${pres?(n?` (serían ${money((+g.total||0)/n)} c/u)`:''):` (${n?money((+g.total||0)/n)+' c/u':'nadie'})`}${g.nota?' · '+esc(g.nota):''} · ${g.editQuien?`editado por ${esc(g.editQuien)} ${ago(g.editT)}`:`cargado por ${esc(g.porQuien||'')} ${ago(g.t)}`}</div></div>`}).join(''):'<div class="empty">Todavía no hay gastos cargados.</div>'}
 $('#gfq').addEventListener('input',renderGastos);
 function openG(id){const g=st.gastos.find(x=>x.id===id);if(!g)return;editG=g;
  $('#fgQue').value=g.concepto||'';$('#fgTotal').value=g.total||'';$('#fgConSena').checked=!!g.conSena;$('#fgSenaM').value=g.senaMonto||'';$('#fgSenaQ').value=g.senaQuien||'';$('#fgSenaOk').checked=!!g.senaOk;
- $('#fgSaldoQ').value=g.saldoQuien||'';$('#fgSaldoOk').checked=!!g.saldoOk;$('#fgNota').value=g.nota||'';
+ $('#fgSaldoQ').value=g.saldoQuien||'';$('#fgSaldoOk').checked=!!g.saldoOk;$('#fgNota').value=g.nota||'';$('#fgEstado').value=g.estado==='presupuesto'?'presupuesto':'confirmado';$('#fgLink').value='';pendFiles=[];renderAdjForm();
  const set=new Set(g.entre||[]);document.querySelectorAll('#fgEntre input').forEach(i=>i.checked=set.has(i.value));entreLabel();$('#dEntre').open=set.size>0;
  syncForm();$('#fgTitle').textContent='Editar gasto';$('#fgSave').textContent='Guardar cambios';$('#fgCancel').hidden=$('#fgDel').hidden=false;$('#fgDel').textContent='Borrar';
  scrollTo({top:$('#fg').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
-$('#gList').addEventListener('click',e=>{const g=e.target.closest('.g');if(g)openG(g.dataset.id)});
-$('#gList').addEventListener('keydown',e=>{const g=e.target.closest('.g');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openG(g.dataset.id)}});
-function resetG(){editG=null;$('#fg').reset();document.querySelectorAll('#fgEntre input').forEach(i=>i.checked=false);$('#dEntre').open=false;fillPeople();syncForm();$('#fgTitle').textContent='Cargar gasto';$('#fgSave').textContent='Agregar gasto';$('#fgCancel').hidden=$('#fgDel').hidden=true}
+$('#gList').addEventListener('click',e=>{const ab=e.target.closest('[data-adj]');if(ab){e.stopPropagation();const a=st.adjuntos.find(x=>x.id===ab.dataset.adj);if(a)abrirAdj(a);return}const g=e.target.closest('.g');if(g)openG(g.dataset.id)});
+$('#gList').addEventListener('keydown',e=>{if(e.target.closest('[data-adj]'))return;const g=e.target.closest('.g');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openG(g.dataset.id)}});
+function resetG(){editG=null;$('#fg').reset();pendFiles=[];renderAdjForm();document.querySelectorAll('#fgEntre input').forEach(i=>i.checked=false);$('#dEntre').open=false;fillPeople();syncForm();$('#fgTitle').textContent='Cargar gasto';$('#fgSave').textContent='Agregar gasto';$('#fgCancel').hidden=$('#fgDel').hidden=true}
 $('#fgCancel').addEventListener('click',resetG);
 const descPagos=g=>pagosDe(g).map(p=>`${p.tipo.toLowerCase()} ${money(p.monto)} ${p.ok?'abonada/o':'pendiente'}${p.quien?' ('+p.quien+')':''}`).join(', ');
 $('#fg').addEventListener('submit',e=>{e.preventDefault();const total=parseMonto($('#fgTotal').value);if(!(total>0)){setStatus('El costo total tiene que ser un número mayor a cero.',true);return}
@@ -479,23 +544,28 @@ $('#fg').addEventListener('submit',e=>{e.preventDefault();const total=parseMonto
  if(conSena&&!(senaMonto>0)){setStatus('Poné el monto de la seña (o destildá “Tiene seña”).',true);return}
  if(conSena&&senaMonto>total){setStatus('La seña no puede ser mayor que el total.',true);return}
  const d={concepto:$('#fgQue').value.trim(),total,conSena,senaMonto:conSena?senaMonto:0,senaQuien:conSena?$('#fgSenaQ').value:'',senaOk:conSena&&$('#fgSenaOk').checked,
-  saldoQuien:$('#fgSaldoQ').value,saldoOk:$('#fgSaldoOk').checked,entre:[...document.querySelectorAll('#fgEntre input:checked')].map(i=>i.value),nota:$('#fgNota').value.trim()};
+  estado:$('#fgEstado').value,saldoQuien:$('#fgSaldoQ').value,saldoOk:$('#fgSaldoOk').checked,entre:[...document.querySelectorAll('#fgEntre input:checked')].map(i=>i.value),nota:$('#fgNota').value.trim()};
  if(!d.concepto)return;
- if([...pagosDe(d)].some(p=>p.ok&&!p.quien)){setStatus('Si marcás algo como abonado, elegí quién lo pagó.',true);return}
- guard(async()=>{if(editG){const p=editG;await DB.update('gastos',p.id,{...d,editQuien:yo,editT:now()});
+ const link=$('#fgLink').value.trim();if(link&&!/^https:\/\/\S+$/i.test(link)){setStatus('El link tiene que empezar con https://',true);return}
+ if(d.estado!=='presupuesto'&&[...pagosDe(d)].some(p=>p.ok&&!p.quien)){setStatus('Si marcás algo como abonado, elegí quién lo pagó.',true);return}
+ const files=pendFiles.slice();
+ guard(async()=>{let gid;if(editG){const p=editG;gid=p.id;await DB.update('gastos',p.id,{...d,editQuien:yo,editT:now()});
    const ch=[];if(p.concepto!==d.concepto)ch.push(`nombre → ${d.concepto}`);if(+p.total!==total)ch.push(`total ${money(p.total)} → ${money(total)}`);
-   const a=descPagos(p),b=descPagos(d);if(a!==b)ch.push(b);if(JSON.stringify(p.entre||[])!==JSON.stringify(d.entre))ch.push('cambió entre quiénes se divide');
+   const a=descPagos(p),b=descPagos(d);if(a!==b)ch.push(b);if(JSON.stringify(p.entre||[])!==JSON.stringify(d.entre))ch.push('cambió entre quiénes se divide');if((p.estado||'confirmado')!==d.estado)ch.push(d.estado==='presupuesto'?'pasó a presupuesto':'¡confirmado!');
    await log('editó un gasto',`${d.concepto}${ch.length?': '+ch.join('; '):''}`)}
-  else{await DB.add('gastos',{...d,porQuien:yo,t:now()});await log('cargó un gasto',`${d.concepto} ${money(total)} — ${descPagos(d)}`)}
-  resetG()})});
+  else{gid=uidGen();await DB.set('gastos',gid,{...d,porQuien:yo,t:now()});await log(d.estado==='presupuesto'?'cargó un presupuesto':'cargó un gasto',`${d.concepto} ${money(total)}${d.estado==='presupuesto'?'':' — '+descPagos(d)}`)}
+  const subidos=[];for(let i=0;i<files.length;i++)subidos.push(await subirAdj(gid,files[i],i+1,files.length));
+  if(link){await DB.set('adjuntos',uidGen(),{gastoId:gid,nombre:link.replace(/^https:\/\/(www\.)?/i,'').slice(0,60),url:link,porQuien:yo,t:now()});subidos.push('link')}
+  if(subidos.length)await log('adjuntó a '+d.concepto,subidos.join(', '));
+  resetG()},files.length?`Guardado ✓ con ${files.length} adjunto${files.length>1?'s':''}.`:undefined)});
 $('#fgDel').addEventListener('click',()=>{if(!editG)return;const b=$('#fgDel');if(b.textContent==='Borrar'){b.textContent='¿Seguro? Tocá de nuevo';return}
- const g=editG;guard(async()=>{await DB.del('gastos',g.id);await log('borró un gasto',`${g.concepto} ${money(g.total)}`);resetG()})});
+ const g=editG;guard(async()=>{for(const a of adjDe(g.id))await borrarAdj(a);await DB.del('gastos',g.id);await log('borró un gasto',`${g.concepto} ${money(g.total)}`);resetG()})});
 
 /* ---------- CUENTAS ---------- */
 function calc(){const ponen=st.personas.filter(p=>p.divide).map(p=>p.nombre);const n=ponen.length;
  const r={};const P=k=>r[k]=r[k]||{toca:0,tocaPag:0,puso:0};
  let total=0,pagado=0;
- for(const g of st.gastos){const t=+g.total||0;total+=t;const ent=(g.entre&&g.entre.length)?g.entre:ponen;
+ let pres=0;for(const g of st.gastos){if(g.estado==='presupuesto'){pres+=+g.total||0;continue}const t=+g.total||0;total+=t;const ent=(g.entre&&g.entre.length)?g.entre:ponen;
   const pg=pagosDe(g);const ab=pg.filter(p=>p.ok&&p.quien).reduce((s,p)=>s+p.monto,0);pagado+=ab;
   if(ent.length){for(const k of ent){P(k).toca+=t/ent.length;P(k).tocaPag+=ab/ent.length}}
   for(const p of pg)if(p.ok&&p.quien)P(p.quien).puso+=p.monto}
@@ -503,7 +573,7 @@ function calc(){const ponen=st.personas.filter(p=>p.divide).map(p=>p.nombre);con
  const deb=[],cre=[];for(const[k,v]of Object.entries(r)){const b=v.puso-v.tocaPag;v.saldo=b;if(b<-1)deb.push([k,-b]);else if(b>1)cre.push([k,b])}
  deb.sort((a,b)=>b[1]-a[1]);cre.sort((a,b)=>b[1]-a[1]);const tx=[];let i=0,j=0;
  while(i<deb.length&&j<cre.length){const m=Math.min(deb[i][1],cre[j][1]);tx.push({de:deb[i][0],a:cre[j][0],monto:Math.round(m)});deb[i][1]-=m;cre[j][1]-=m;if(deb[i][1]<1)i++;if(cre[j][1]<1)j++}
- return{r,n,total,pagado,tx,cada:n?total/n:0}}
+ return{r,n,total,pagado,pres,tx,cada:n?total/n:0}}
 function renderCuentas(){const c=calc();
  $('#cN').textContent=c.n;$('#cCada').textContent=money(c.cada);$('#sTotal').textContent=money(c.total);$('#sCada').textContent=money(c.cada);
  const rows=Object.entries(c.r).filter(([,v])=>v.toca>0.5||Math.abs(v.puso)>0.5).sort((a,b)=>a[0].localeCompare(b[0],'es'));
@@ -569,7 +639,7 @@ function renderLog(){$('#logList').innerHTML=st.historial.length?st.historial.ma
 
 function resumenDe(n){const mio=st.aportes.filter(a=>a.quien===n);const todos=st.aportes.filter(a=>a.quien==='Cada uno');
  const c=calc();const r=c.r[n]||{toca:0,puso:0,saldo:0};const tx=c.tx.filter(t=>t.de===n||t.a===n);
- const pagosPend=[];for(const g of st.gastos)for(const p of pagosDe(g))if(p.quien===n&&!p.ok)pagosPend.push({g:g.concepto,...p});
+ const pagosPend=[];for(const g of st.gastos)if(g.estado!=='presupuesto')for(const p of pagosDe(g))if(p.quien===n&&!p.ok)pagosPend.push({g:g.concepto,...p});
  const p=st.personas.find(x=>x.nombre===n);const inc=tx.filter(t=>t.a===n);return{inN:inc.length,inTot:Math.max(0,r.saldo||0),mio,todos,r,tx,pagosPend,asiste:p?.asiste,divide:p?.divide}}
 function renderResumen(){const sel=$('#rsWho');const all=nombres();const v=sel.value||yo;
  sel.innerHTML='<option value="">— elegí de quién —</option>'+optsHTML();sel.value=all.includes(v)?v:'';
