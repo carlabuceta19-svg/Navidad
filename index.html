@@ -335,17 +335,39 @@ h4{margin:26px 0 10px;font-size:18px}
 </section>
 
 <!-- CUENTAS -->
+<style>
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--pine);color:var(--bg);border-radius:16px;padding:16px 20px;margin-bottom:16px}
+.acct .al{font-size:24px;font-weight:800;letter-spacing:.02em;overflow-wrap:anywhere}
+.acct .lb{font-size:13px;opacity:.85}
+.acct .btn{background:var(--gold);color:#3a1a00;margin-left:auto}
+.acct form{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.acct form input{flex:1 1 180px;padding:10px 12px;border-radius:10px;border:0;min-height:44px;font-size:16px}
+.ftbl td .mm{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.ftbl .act{text-align:right}
+.ftbl tr.reg td{background:var(--goldbg)}
+.reg form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.reg input{padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-height:44px;width:160px;font-size:16px;background:var(--card);color:var(--ink)}
+.state{font-weight:800;white-space:nowrap}
+details.pers{margin-top:22px}details.pers summary{cursor:pointer;font-weight:800}
+</style>
 <section class="view" id="v-cuentas">
-  <h2 style="font-size:36px;color:var(--red);margin-bottom:6px">Cuentas por persona</h2>
-  <p class="muted" style="margin:0 0 14px">Cada gasto se divide en partes iguales entre quienes dividen gastos (o entre las personas elegidas en ese gasto). “Ya puso” cuenta solo lo que está marcado como abonado.</p>
+  <h2 style="font-size:36px;color:var(--red);margin-bottom:6px">Cuentas por familia</h2>
+  <p class="muted" style="margin:0 0 14px">Cada familia transfiere a la cuenta única lo que le toca, descontando los gastos que ya pagó alguien de la familia. Si una familia puso de más, la cuenta le devuelve la diferencia.</p>
+  <div class="acct" id="acct"></div>
   <div class="big">
-    <div><b id="cN">–</b><span>personas que dividen gastos</span></div>
-    <div><b id="cCada">–</b><span>parte de cada uno (si todos dividen todo)</span></div>
+    <div><b id="kTot">–</b><span>gastos confirmados</span></div>
+    <div><b id="kIn">–</b><span>ya ingresó a la cuenta</span></div>
+    <div><b id="kFalta">–</b><span>falta transferir</span></div>
+    <div><b id="kSaldo">–</b><span>saldo de la cuenta</span></div>
   </div>
-  <div class="scroll"><table class="tbl"><thead><tr><th>Persona</th><th class="n">Le toca</th><th class="n">Ya puso</th><th class="n">Saldo hoy</th></tr></thead><tbody id="cBody"></tbody></table></div>
-  <p class="sm muted">Saldo en verde: le tienen que devolver. En rojo: tiene que poner. Se calcula sobre lo ya abonado; lo pendiente se suma cuando alguien lo paga.</p>
-  <h4>Para quedar a mano (con lo abonado hasta hoy)</h4>
-  <div id="txList"></div>
+  <div class="scroll"><table class="tbl ftbl stack"><thead><tr><th>Familia</th><th class="n">Les toca</th><th class="n">Pagaron gastos</th><th class="n">Transfirieron</th><th class="n">Estado</th><th></th></tr></thead><tbody id="fBody"></tbody></table></div>
+  <h4>Movimientos de la cuenta</h4>
+  <div id="movList"></div>
+  <input type="file" id="movFile" accept="application/pdf,image/*" hidden>
+  <details class="pers"><summary>Ver detalle por persona</summary>
+    <div class="scroll" style="margin-top:10px"><table class="tbl stack"><thead><tr><th>Persona</th><th>Familia</th><th class="n">Le toca</th><th class="n">Pagó gastos</th></tr></thead><tbody id="cBody"></tbody></table></div>
+    <p class="sm muted"><span id="cN">–</span> personas dividen gastos · parte de cada uno si todos dividen todo: <b id="cCada">–</b></p>
+  </details>
 </section>
 
 <!-- INVITADOS -->
@@ -367,7 +389,7 @@ h4{margin:26px 0 10px;font-size:18px}
   <p class="muted" style="margin:0 0 14px">Los últimos 300 movimientos, del más nuevo al más viejo.</p>
   <ul class="log" id="logList"></ul>
 </section>
-<p class="sm muted" style="text-align:center;margin:40px 0 0">Versión 7 · 10 dic</p>
+<p class="sm muted" style="text-align:center;margin:40px 0 0">Versión 8 · 23 dic</p>
 </main>
 
 <script>
@@ -380,12 +402,12 @@ const money=n=>fmt.format(Math.round(n||0));
 const now=()=>Date.now();
 const ago=t=>{if(!t)return'';const m=Math.round((now()-t)/60000);if(m<1)return'recién';if(m<60)return`hace ${m} min`;const h=Math.round(m/60);if(h<24)return`hace ${h} h`;return new Date(t).toLocaleDateString('es-AR',{day:'numeric',month:'short'})};
 const parseMonto=s=>{s=String(s??'').replace(/[$\s]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,]/g,'');return+s||0};
-const st={personas:[],aportes:[],gastos:[],reintegros:[],historial:[],adjuntos:[]};
+const st={personas:[],aportes:[],gastos:[],reintegros:[],historial:[],adjuntos:[],transferencias:[],config:[]};
 let yo='';try{yo=localStorage.getItem('navidad-yo')||''}catch(e){}
 function setStatus(t,warn){const e=$('#status');e.textContent=t;e.classList.toggle('warn',!!warn)}
 
 /* ---------- capa de datos: Firebase o modo prueba local ---------- */
-const COLS=['personas','aportes','gastos','reintegros','historial','adjuntos'];
+const COLS=['personas','aportes','gastos','reintegros','historial','adjuntos','transferencias','config'];
 const cfg=window.FIREBASE_CONFIG||{};
 const online=!!(cfg.projectId&&window.firebase);
 let fs=null;
@@ -434,7 +456,7 @@ function setOpts(sel,first,all){const v=sel.value;sel.innerHTML=first+optsHTML()
 function fillPeople(){const all=nombres();
  setOpts($('#yo'),'<option value="">— elegí tu nombre —</option>',all);$('#yo').value=all.includes(yo)?yo:'';
  setOpts($('#fmQuien'),'<option>Cada uno</option>',all);
- document.querySelectorAll('.ppl-sel').forEach(s=>setOpts(s,'<option value="">Sin definir</option>',all));
+ document.querySelectorAll('.ppl-sel').forEach(s=>setOpts(s,'<option value="">Sin definir</option><option value="'+CU+'">🏦 '+CU+'</option>',all));
  const marc=new Set([...document.querySelectorAll('#fgEntre input:checked')].map(i=>i.value));
  $('#fgEntre').innerHTML=all.map(n=>`<label><input type="checkbox" value="${esc(n)}" ${marc.has(n)?'checked':''}> ${esc(n)}</label>`).join('');entreLabel()}
 function setYo(v){yo=v;$('#yo').value=v;if(document.querySelector('#rsWho'))$('#rsWho').value=v,renderResumen();try{localStorage.setItem('navidad-yo',v)}catch(x){}setStatus(v?`¡Hola ${v}! Ya podés cargar cosas.`:'Elegí tu nombre para cargar cosas.')}
@@ -562,6 +584,7 @@ $('#fgDel').addEventListener('click',()=>{if(!editG)return;const b=$('#fgDel');i
  const g=editG;guard(async()=>{for(const a of adjDe(g.id))await borrarAdj(a);await DB.del('gastos',g.id);await log('borró un gasto',`${g.concepto} ${money(g.total)}`);resetG()})});
 
 /* ---------- CUENTAS ---------- */
+const CU='Cuenta única';
 function calc(){const ponen=st.personas.filter(p=>p.divide).map(p=>p.nombre);const n=ponen.length;
  const r={};const P=k=>r[k]=r[k]||{toca:0,tocaPag:0,puso:0};
  let total=0,pagado=0;
@@ -574,17 +597,58 @@ function calc(){const ponen=st.personas.filter(p=>p.divide).map(p=>p.nombre);con
  deb.sort((a,b)=>b[1]-a[1]);cre.sort((a,b)=>b[1]-a[1]);const tx=[];let i=0,j=0;
  while(i<deb.length&&j<cre.length){const m=Math.min(deb[i][1],cre[j][1]);tx.push({de:deb[i][0],a:cre[j][0],monto:Math.round(m)});deb[i][1]-=m;cre[j][1]-=m;if(deb[i][1]<1)i++;if(cre[j][1]<1)j++}
  return{r,n,total,pagado,pres,tx,cada:n?total/n:0}}
-function renderCuentas(){const c=calc();
+const cuenta=()=>{const c=st.config.find(x=>x.id==='cuenta')||{};return{alias:c.alias||'',titular:c.titular||''}};
+function famOf(n){const p=st.personas.find(x=>x.nombre===n);return(p&&famDe(p))||n}
+function famCalc(){const c=calc();const F={};const G=k=>F[k]=F[k]||{fam:k,miembros:[],toca:0,puso:0,transf:0,devol:0};
+ for(const p of st.personas)if(p.divide)G(famDe(p)||p.nombre).miembros.push(p.nombre);
+ for(const[k,v]of Object.entries(c.r)){if(k===CU)continue;const g=G(famOf(k));g.toca+=v.toca;g.puso+=v.puso;if(!g.miembros.includes(k)&&v.toca>0.5)g.miembros.push(k)}
+ for(const t of st.transferencias){const g=G(t.familia);if(+t.monto>=0)g.transf+=+t.monto;else g.devol+=-t.monto}
+ const fams=Object.values(F).filter(g=>g.toca>0.5||g.puso>0.5||g.transf||g.devol);
+ for(const g of fams){g.neto=g.toca-g.puso-g.transf+g.devol}
+ const isF=g=>st.personas.some(p=>famDe(p)===g.fam);fams.sort((a,b)=>(isF(b)-isF(a))||a.fam.localeCompare(b.fam,'es'));
+ const ingresos=st.transferencias.reduce((s,t)=>s+(+t.monto>0?+t.monto:0),0),devs=st.transferencias.reduce((s,t)=>s+(+t.monto<0?-t.monto:0),0);
+ let pagadoCU=0,pendCU=0;for(const g of st.gastos){if(g.estado==='presupuesto')continue;for(const p of pagosDe(g))if(p.quien===CU){if(p.ok)pagadoCU+=p.monto;else pendCU+=p.monto}}
+ return{c,fams,ingresos,devs,pagadoCU,pendCU,saldo:ingresos-devs-pagadoCU,falta:fams.reduce((s,g)=>s+Math.max(0,g.neto),0)}}
+const famLabel=f=>st.personas.some(p=>famDe(p)===f)?'Familia '+f:f;
+let regFam=null;
+function renderCuentas(){const K=famCalc(),c=K.c,cu=cuenta();
  $('#cN').textContent=c.n;$('#cCada').textContent=money(c.cada);$('#sTotal').textContent=money(c.total);$('#sCada').textContent=money(c.cada);
- const rows=Object.entries(c.r).filter(([,v])=>v.toca>0.5||Math.abs(v.puso)>0.5).sort((a,b)=>a[0].localeCompare(b[0],'es'));
- $('#cBody').innerHTML=rows.length?rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${money(v.toca)}</td><td class="n">${money(v.puso)}</td><td class="n ${v.saldo>1?'pos':v.saldo<-1?'neg':''}">${Math.abs(v.saldo)<1?'a mano':(v.saldo>0?'+':'−')+money(Math.abs(v.saldo))}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">Todavía no hay gastos.</td></tr>';
- let h=c.tx.map(t=>`<div class="tx"><b>${esc(t.de)}</b> le pasa a <b>${esc(t.a)}</b><span class="amt">${money(t.monto)}</span><button class="chip" data-de="${esc(t.de)}" data-a="${esc(t.a)}" data-m="${t.monto}">Ya pagó ✓</button></div>`).join('');
- if(!c.n&&st.gastos.length)h=`<div class="tx">Nadie tiene marcado “Divide gastos” en Invitados.</div>`+h;
- const rs=st.reintegros.slice().sort((a,b)=>(b.t||0)-(a.t||0));
- $('#txList').innerHTML=(h||'<div class="empty">¡Están todos a mano! 🎄</div>')+(rs.length?`<p class="sm muted" style="margin:14px 0 6px">Reintegros ya hechos:</p>`+rs.map(x=>`<div class="tx sm"><span>${esc(x.de)} → ${esc(x.a)}</span><span class="muted">${ago(x.t)}, marcó ${esc(x.quien||'')}</span><span class="amt" style="font-size:15px">${money(x.monto)}</span><button class="chip" data-undo="${esc(x.id)}">Deshacer</button></div>`).join(''):'')}
-$('#txList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.undo){const x=st.reintegros.find(y=>y.id===b.dataset.undo);if(!x)return;guard(async()=>{await DB.del('reintegros',x.id);await log('deshizo un reintegro',`${x.de} → ${x.a} ${money(x.monto)}`)});return}
- const d={de:b.dataset.de,a:b.dataset.a,monto:+b.dataset.m};guard(async()=>{await DB.add('reintegros',{...d,quien:yo,t:now()});await log('marcó un reintegro como pagado',`${d.de} le pasó ${money(d.monto)} a ${d.a}`)})});
+ if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#acct'))){
+ $('#acct').innerHTML=admin&&window.__editCU?`<form id="cuForm"><input id="cuAlias" placeholder="Alias o CBU" value="${esc(cu.alias)}" maxlength="60"><input id="cuTit" placeholder="Titular" value="${esc(cu.titular)}" maxlength="60"><button class="btn">Guardar</button></form>`
+  :`<div><div class="lb">🏦 Cuenta única · Alias</div><div class="al">${cu.alias?esc(cu.alias):'— sin cargar —'}</div><div class="lb">${cu.titular?'Titular: '+esc(cu.titular):''}</div></div>${cu.alias?'<button class="btn" type="button" id="cuCopy">Copiar alias</button>':''}${admin?'<button class="btn ghost" type="button" id="cuEdit" style="background:transparent;color:var(--bg);border-color:rgba(255,255,255,.5)">Editar</button>':''}`}
+ $('#kTot').textContent=money(c.total);$('#kIn').textContent=money(K.ingresos);$('#kFalta').textContent=money(K.falta);
+ $('#kSaldo').textContent=money(K.saldo);$('#kSaldo').title=K.pendCU?`Faltan pagar ${money(K.pendCU)} desde la cuenta`:'';
+ const keepReg=regFam&&(document.querySelector('#fBody .trFile')?.files.length||document.activeElement?.closest?.('#fBody .reg'));
+ if(!keepReg)$('#fBody').innerHTML=K.fams.length?K.fams.map(g=>{const st_=g.neto>1?`<span class="state neg">Falta transferir ${money(g.neto)}</span>`:g.neto<-1?`<span class="state pos">La cuenta les devuelve ${money(-g.neto)}</span>`:'<span class="state pos">Al día ✓</span>';
+  const row=`<tr><td><b>${esc(famLabel(g.fam))}</b>${g.miembros.length>1||g.miembros[0]!==g.fam?`<span class="mm">${esc(g.miembros.join(', '))}</span>`:''}</td><td class="n">${money(g.toca)}</td><td class="n">${money(g.puso)}</td><td class="n">${money(g.transf-g.devol)}</td><td class="n">${st_}</td><td class="act">${Math.abs(g.neto)>1?`<button class="chip" data-reg="${esc(g.fam)}">${g.neto>0?'Registrar transferencia':'Registrar devolución'}</button>`:''}</td></tr>`;
+  const reg=regFam===g.fam?`<tr class="reg"><td colspan="6"><form data-fam="${esc(g.fam)}" data-sign="${g.neto>0?1:-1}"><span>${g.neto>0?`¿Cuánto transfirió ${esc(famLabel(g.fam))}?`:`¿Cuánto se le devolvió a ${esc(famLabel(g.fam))}?`}</span><input inputmode="decimal" value="${Math.round(Math.abs(g.neto))}" aria-label="Monto"><label class="filebtn"><input type="file" accept="application/pdf,image/*" class="trFile"> <span class="trName">📎 Adjuntar comprobante</span></label><button class="btn green">Guardar</button><button type="button" class="btn ghost" data-cancel>Cancelar</button></form></td></tr>`:'';
+  return row+reg}).join(''):'<tr><td colspan="6" class="muted">Todavía no hay gastos confirmados.</td></tr>';
+ const mv=st.transferencias.slice().sort((a,b)=>(b.t||0)-(a.t||0));
+ $('#movList').innerHTML=mv.length?mv.map(t=>`<div class="tx sm"><span>${+t.monto>=0?'⬇️ Ingresó de':'⬆️ Se devolvió a'} <b>${esc(famLabel(t.familia))}</b></span><span class="muted">${ago(t.t)}, registró ${esc(t.quien||'')}</span><span class="amt" style="font-size:15px">${money(Math.abs(t.monto))}</span>${adjDe('tr-'+t.id).map(a=>`<button type="button" class="adjb" data-adj="${esc(a.id)}">${icono(a)} <span>Comprobante</span></button>`).join('')||`<button class="chip" data-att="${esc(t.id)}">📎 Adjuntar comprobante</button>`}<button class="chip" data-undo="${esc(t.id)}">Deshacer</button></div>`).join(''):'<div class="empty">Todavía no se registraron transferencias.</div>';
+ const rows=Object.entries(c.r).filter(([k,v])=>k!==CU&&(v.toca>0.5||Math.abs(v.puso)>0.5)).sort((a,b)=>famOf(a[0]).localeCompare(famOf(b[0]),'es')||a[0].localeCompare(b[0],'es'));
+ $('#cBody').innerHTML=rows.length?rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(famOf(k)===k?'—':famOf(k))}</td><td class="n">${money(v.toca)}</td><td class="n">${money(v.puso)}</td></tr>`).join(''):'<tr><td colspan="4" class="muted">Todavía no hay gastos.</td></tr>'}
+$('#acct').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='cuEdit'){window.__editCU=true;b.blur();renderCuentas();$('#cuAlias')?.focus();return}
+ if(b.id==='cuCopy'){const a=cuenta().alias;try{await navigator.clipboard.writeText(a);setStatus('Alias copiado ✓')}catch(x){setStatus('Alias: '+a)}}});
+$('#acct').addEventListener('submit',e=>{e.preventDefault();const d={alias:$('#cuAlias').value.trim(),titular:$('#cuTit').value.trim()};
+ guard(async()=>{await DB.set('config','cuenta',d);window.__editCU=false;document.activeElement.blur();renderCuentas();await log('cargó la cuenta única',`${d.alias}${d.titular?' ('+d.titular+')':''}`)})});
+$('#fBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.reg!=null){regFam=b.dataset.reg;renderCuentas();$('#fBody .reg input')?.select();return}
+ if(b.hasAttribute('data-cancel')){regFam=null;renderCuentas()}});
+$('#fBody').addEventListener('change',e=>{const i=e.target.closest('.trFile');if(!i)return;const f=i.files[0];i.closest('label').querySelector('.trName').textContent=f?'📎 '+f.name:'📎 Adjuntar comprobante'});
+$('#fBody').addEventListener('submit',e=>{e.preventDefault();const fm=e.target;const m=parseMonto(fm.querySelector('input[inputmode]').value);const file=fm.querySelector('.trFile')?.files[0];if(!(m>0)){setStatus('Poné un monto mayor a cero.',true);return}
+ const fam=fm.dataset.fam,sign=+fm.dataset.sign;
+ guard(async()=>{const id=uidGen();await DB.set('transferencias',id,{familia:fam,monto:sign*m,quien:yo,t:now()});regFam=null;
+  if(file)await subirAdj('tr-'+id,file,1,1);
+  await log(sign>0?'registró una transferencia a la cuenta':'registró una devolución de la cuenta',`${famLabel(fam)}: ${money(m)}`)})});
+let attTr=null;
+$('#movFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!attTr)return;const t=st.transferencias.find(x=>x.id===attTr);
+ guard(async()=>{await subirAdj('tr-'+attTr,f,1,1);await log('adjuntó un comprobante',`${t?famLabel(t.familia):''}: ${f.name}`)},'Comprobante guardado ✓')});
+$('#movList').addEventListener('click',e=>{const ad=e.target.closest('[data-adj]');if(ad){const a=st.adjuntos.find(x=>x.id===ad.dataset.adj);if(a)abrirAdj(a);return}
+ const at=e.target.closest('[data-att]');if(at){if(needYo())return;attTr=at.dataset.att;$('#movFile').click();return}
+ const b=e.target.closest('[data-undo]');if(!b)return;const t=st.transferencias.find(x=>x.id===b.dataset.undo);if(!t)return;
+ if(b.textContent==='Deshacer'){b.textContent='¿Seguro?';return}
+ guard(async()=>{for(const a of adjDe('tr-'+t.id))await borrarAdj(a);await DB.del('transferencias',t.id);await log('borró un movimiento de la cuenta',`${famLabel(t.familia)}: ${money(Math.abs(t.monto))}`)})});
 
 /* ---------- INVITADOS ---------- */
 let editP=null;
@@ -637,10 +701,10 @@ $('#seedBtn').addEventListener('click',async()=>{const b=$('#seedBtn');if(st.per
 /* ---------- HISTORIAL ---------- */
 function renderLog(){$('#logList').innerHTML=st.historial.length?st.historial.map(l=>`<li><time>${new Date(l.t).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time><span><b>${esc(l.quien||'Alguien')}</b> ${esc(l.accion)}: ${esc(l.detalle)}</span></li>`).join(''):'<li class="muted">Sin movimientos todavía.</li>'}
 
-function resumenDe(n){const mio=st.aportes.filter(a=>a.quien===n);const todos=st.aportes.filter(a=>a.quien==='Cada uno');
+function resumenDe(n){const K=famCalc();const fam=K.fams.find(g=>g.fam===famOf(n))||null;const mio=st.aportes.filter(a=>a.quien===n);const todos=st.aportes.filter(a=>a.quien==='Cada uno');
  const c=calc();const r=c.r[n]||{toca:0,puso:0,saldo:0};const tx=c.tx.filter(t=>t.de===n||t.a===n);
  const pagosPend=[];for(const g of st.gastos)if(g.estado!=='presupuesto')for(const p of pagosDe(g))if(p.quien===n&&!p.ok)pagosPend.push({g:g.concepto,...p});
- const p=st.personas.find(x=>x.nombre===n);const inc=tx.filter(t=>t.a===n);return{inN:inc.length,inTot:Math.max(0,r.saldo||0),mio,todos,r,tx,pagosPend,asiste:p?.asiste,divide:p?.divide}}
+ const p=st.personas.find(x=>x.nombre===n);const inc=tx.filter(t=>t.a===n);return{fam,cu:cuenta(),inN:inc.length,inTot:Math.max(0,r.saldo||0),mio,todos,r,tx,pagosPend,asiste:p?.asiste,divide:p?.divide}}
 function renderResumen(){const sel=$('#rsWho');const all=nombres();const v=sel.value||yo;
  sel.innerHTML='<option value="">— elegí de quién —</option>'+optsHTML();sel.value=all.includes(v)?v:'';
  const n=sel.value;$('#rsCopy').disabled=!n;
@@ -649,8 +713,9 @@ function renderResumen(){const sel=$('#rsWho');const all=nombres();const v=sel.v
  $('#rsBody').innerHTML=`<div class="ticket"><div class="tt"><h2>${esc(n)}</h2><p>${R.asiste?'Confirmado/a para Navidad 🎄':'Todavía no confirmó'}</p></div><div class="bd">
   <h3>Lo que llevás</h3>${R.mio.length?`<ul>${R.mio.map(it).join('')}</ul>`:'<p class="muted" style="margin:0">Todavía no anotaste nada. Cargalo en la solapa <a href="#menu">Menú</a>.</p>'}
   ${R.todos.length?`<h3>Y como todos, también</h3><ul>${R.todos.map(it).join('')}</ul>`:''}
-  <h3>Plata</h3>${R.divide||R.r.puso?`<div class="money"><div><b>${money(R.r.toca)}</b><span>te toca</span></div><div><b>${money(R.r.puso)}</b><span>ya pusiste</span></div><div><b class="${R.r.saldo>1?'pos':R.r.saldo<-1?'neg':''}">${Math.abs(R.r.saldo)<1?'a mano':(R.r.saldo>0?'+':'−')+money(Math.abs(R.r.saldo))}</b><span>${R.r.saldo>1?'te tienen que devolver':R.r.saldo<-1?'tenés que poner':'saldo'}</span></div></div>`:'<p class="muted" style="margin:0">No dividís gastos.</p>'}
-  ${R.tx.length?`<ul style="margin-top:10px">${(R.inN>4?[{resumen:1}]:[]).concat(R.tx.filter(t=>!(R.inN>4&&t.a===n))).map(t=>t.resumen?`<li><span>Te tienen que devolver <b>${R.inN} personas</b> (detalle en <a href="#cuentas">Cuentas</a>)</span><span class="pos">${money(R.inTot)}</span></li>`:t.de===n?`<li><span>Pasale a <b>${esc(t.a)}</b></span><span class="neg">${money(t.monto)}</span></li>`:`<li><span><b>${esc(t.de)}</b> te tiene que pasar</span><span class="pos">${money(t.monto)}</span></li>`).join('')}</ul>`:''}
+  <h3>Plata</h3>${R.divide||R.r.puso?`<div class="money"><div><b>${money(R.r.toca)}</b><span>tu parte</span></div><div><b>${money(R.fam?R.fam.toca:R.r.toca)}</b><span>${R.fam&&R.fam.miembros.length>1?'total de tu familia':'te toca'}</span></div><div><b class="${R.fam&&R.fam.neto>1?'neg':'pos'}">${!R.fam||Math.abs(R.fam.neto)<=1?'al día':money(Math.abs(R.fam.neto))}</b><span>${R.fam&&R.fam.neto>1?'falta transferir':R.fam&&R.fam.neto<-1?'la cuenta les devuelve':'¡listo!'}</span></div></div>
+  ${R.fam&&R.fam.miembros.length>1?`<p class="sm muted" style="margin:8px 0 0">${esc(famLabel(R.fam.fam))}: ${esc(R.fam.miembros.join(', '))}. Ya pagaron gastos por ${money(R.fam.puso)} y transfirieron ${money(R.fam.transf-R.fam.devol)}.</p>`:''}
+  ${R.fam&&R.fam.neto>1?`<ul style="margin-top:10px"><li><span>Transferí a la cuenta única${R.cu.alias?` · alias <b>${esc(R.cu.alias)}</b>`:''}</span><span class="neg">${money(R.fam.neto)}</span></li></ul>`:''}`:'<p class="muted" style="margin:0">No dividís gastos.</p>'}
   ${R.pagosPend.length?`<h3>Pagos a tu cargo pendientes</h3><ul>${R.pagosPend.map(p=>`<li><span>${esc(p.tipo)} de <b>${esc(p.g)}</b></span><span>${money(p.monto)}</span></li>`).join('')}</ul>`:''}
  </div></div>`}
 const EMO={'Entrada':'🥗','Plato principal':'🍗','Postre':'🍰','Bebida':'🥂','Decoración':'🎀','Otros':'🎁'};
@@ -659,10 +724,13 @@ function textoResumen(n){const R=resumenDe(n);const SEP='❄️ ┈┈┈┈┈�
  const L=['🎄✨ *NAVIDAD FA-MI-LION* ✨🎄',SEP,`🎅 *${n}*${R.asiste?' · ¡confirmado/a!':''}`,''];
  L.push('🍽️ *Lo que llevo a la mesa*');if(R.mio.length)R.mio.forEach(a=>L.push(it(a)));else L.push('   _(todavía nada… ¡anotate!)_');
  if(R.todos.length){L.push('','🎁 *Y como todos, también*');R.todos.forEach(a=>L.push(it(a)))}
- if(R.divide||R.r.puso){L.push('','💰 *Las cuentas*',`   🧾 Me toca: *${money(R.r.toca)}*`,`   ✅ Ya puse: *${money(R.r.puso)}*`);
-  if(R.inN>4)L.push(`   🔔 Me tienen que devolver *${money(R.inTot)}* entre ${R.inN} personas`);
-  R.tx.filter(t=>!(R.inN>4&&t.a===n)).forEach(t=>L.push(t.de===n?`   👉 Le paso a ${t.a}: *${money(t.monto)}*`:`   🔔 ${t.de} me pasa: *${money(t.monto)}*`));
-  const pend=(R.r.toca||0)-(R.r.tocaPag||0);if(!R.tx.length)L.push(pend>1?`   ⏳ Faltan abonar gastos (mi parte: ${money(pend)}). Cuando se paguen, aviso a quién le paso.`:'   🤝 ¡Estoy a mano!')}
+ if(R.divide||R.r.puso){L.push('','💰 *Las cuentas*',`   🧾 Mi parte: *${money(R.r.toca)}*`);
+  if(R.fam&&R.fam.miembros.length>1)L.push(`   👨‍👩‍👧‍👦 Total ${famLabel(R.fam.fam)} (${R.fam.miembros.join(', ')}): *${money(R.fam.toca)}*`);
+  if(R.fam&&R.fam.puso>1)L.push(`   ✅ Ya pagamos gastos por: *${money(R.fam.puso)}*`);
+  if(R.fam&&(R.fam.transf-R.fam.devol)>1)L.push(`   ✅ Ya transferimos: *${money(R.fam.transf-R.fam.devol)}*`);
+  if(R.fam&&R.fam.neto>1){L.push(`   👉 Falta transferir: *${money(R.fam.neto)}*`);if(R.cu.alias)L.push(`   🏦 Cuenta única · alias *${R.cu.alias}*${R.cu.titular?` (${R.cu.titular})`:''}`)}
+  else if(R.fam&&R.fam.neto<-1)L.push(`   🔔 La cuenta nos devuelve: *${money(-R.fam.neto)}*`);
+  else L.push('   🤝 ¡Estamos al día!')}
  if(R.pagosPend.length){L.push('','⏳ *Pagos a mi cargo pendientes*');R.pagosPend.forEach(p=>L.push(`   • ${p.tipo} de ${p.g}: *${money(p.monto)}*`))}
  L.push('',SEP,'⭐ ¡Felices fiestas, familia! 🔔','🔗 '+location.href.split('#')[0]);return L.join('\n')}
 $('#rsWho').addEventListener('change',renderResumen);
